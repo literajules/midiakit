@@ -1,30 +1,29 @@
-/* ——— Menu rápido: chip flutuante fixo no canto superior direito ———
-   Mesma linguagem visual do back-arrow/sound-toggle (pílula clara + blur),
-   só que com uma lista de botões dentro em vez de um ícone só. Menor que a
-   versão centralizada original — é um atalho, não precisa de tanto
-   destaque. z-index abaixo de qualquer SceneModal (50) e do CozyMap
-   (1000), então um modal aberto sempre cobre o menu — nunca o contrário. */
+/* Menu rápido fixo, abaixo dos modais. */
 .quick-nav-controls {
   position: fixed;
-  top: 14px;
-  right: 14px;
   z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: calc(100vw - 28px);
+  inset: 0;
+  pointer-events: none;
 }
 
 .quick-nav {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 3px;
   min-width: 0;
   margin: 0;
-  padding: 3px;
+  padding: 5px;
   border: 1px solid rgba(28, 20, 13, 0.12);
   border-radius: 999px;
-  background: rgba(247, 244, 238, 0.88);
+  background: rgba(247, 244, 238, 0.96);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow: 0 6px 18px -8px rgba(28, 20, 13, 0.3);
@@ -49,14 +48,14 @@
 .quick-nav__link {
   flex: none;
   display: block;
-  padding: 6px 10px;
+  padding: 10px 15px;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 500;
+  font-size: 0.82rem;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -91,19 +90,14 @@
 }
 
 @media (max-width: 640px) {
-  .quick-nav-controls {
-    top: 8px;
-    right: 8px;
-    max-width: calc(100vw - 16px);
-  }
-
   .quick-nav {
     gap: 2px;
     padding: 3px;
   }
 
   .quick-nav__link {
-    padding: 5px 8px;
+    min-height: 44px;
+    padding: 6px 7px;
     font-size: 0.68rem;
   }
 }
@@ -115,7 +109,10 @@
 }
 
 .language-toggle {
-  flex: none;
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  pointer-events: auto;
   display: flex;
   gap: 2px;
   padding: 3px;
@@ -142,11 +139,3 @@
   outline-offset: -2px;
 }
 
-@media (max-width: 480px) {
-  .quick-nav-controls {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
-  }
-  .quick-nav { max-width: 100%; }
-}
