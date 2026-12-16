@@ -70,7 +70,7 @@ const recentCampaigns: ProjectCase[] = [
   id,
   brand,
   description: "",
-  imageUrl: `/images/desktop/brands/${id}.svg`,
+  imageUrl: `/images/desktop/brands/${id}.webp`,
   deliveries: [{
     title: brand,
     videoUrl: `/videos/projects/${id}.mp4`,
