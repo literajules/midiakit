@@ -412,17 +412,17 @@ export default function Quarto({
           title={t("quem tá por aqui", "who’s here")}
           titleId="mural-note-title"
           chart={{
-            ariaLabel: "Distribuição por gênero: 96,9% feminino, 3,1% outros",
+            ariaLabel: t("Distribuição por gênero em 12/11/2026: 96,9% feminino, 3,1% outros", "Gender distribution on Nov 12, 2026: 96.9% women, 3.1% other"),
             slices: [
               { label: t("feminino", "women"), value: 96.9 },
               { label: t("outros", "other"), value: 3.1 },
             ],
           }}
           fields={[
-            { value: "96,9%", label: t("público feminino", "women"), description: t("da audiência", "of the audience") },
-            { value: "76,4%", label: t("entre 18 e 34 anos", "ages 18–34"), description: t("faixa etária mais presente", "largest age group") },
-            { value: "46%", label: t("tem 25 a 34 anos", "ages 25–34"), description: t("a faixa predominante", "top age bracket") },
-            { value: "95,6%", label: t("público no Brasil", "audience in Brazil"), description: t("2,6% em Portugal", "2.6% in Portugal") },
+            { value: t("96,9%", "96.9%"), label: t("público feminino", "women"), description: t("12 nov/2026", "Nov 12, 2026") },
+            { value: t("76,9%", "76.9%"), label: t("entre 18 e 34 anos", "ages 18–34"), description: t("12 nov/2026", "Nov 12, 2026") },
+            { value: t("95,7%", "95.7%"), label: t("público no Brasil", "audience in Brazil"), description: t("12 nov/2026", "Nov 12, 2026") },
+            { value: t("2,6%", "2.6%"), label: t("público em Portugal", "audience in Portugal"), description: t("04 nov/2026", "Nov 4, 2026") },
           ]}
         />
       )}
@@ -433,7 +433,7 @@ export default function Quarto({
           title={t("números de agora", "the numbers right now")}
           titleId="clock-note-title"
           fields={[
-            { value: t("25 mil+", "25K+"), label: t("seguidores", "followers"), description: t("Instagram · dez/2026", "Instagram · Dec 2026") },
+            { value: t("33 mil+", "33K+"), label: t("seguidores", "followers"), description: t("25 mil+ IG · 8 mil+ TikTok", "25K+ IG · 8K+ TikTok") },
             { value: t("20,6 mil", "20.6K"), label: t("views por Reel", "views per Reel"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
             { value: t("27,1 mil", "27.1K"), label: t("views por post", "views per post"), description: t("média dos 8 melhores · 30d", "top 8 average · 30d") },
             { value: t("5,8 mil", "5.8K"), label: t("views por Story", "views per Story"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
