@@ -433,12 +433,12 @@ export default function Quarto({
           title={t("números de agora", "the numbers right now")}
           titleId="clock-note-title"
           fields={[
-            { value: t("19,9 mil", "19.9K"), label: t("seguidores", "followers"), description: t("no Instagram", "on Instagram") },
-            { value: t("2,07 mi", "2.07M"), label: t("visualizações", "views"), description: t("orgânicas, em 30 dias", "organic, in 30 days") },
-            { value: t("90 mil", "90K"), label: t("interações", "interactions"), description: t("nos últimos 30 dias", "in the last 30 days") },
-            { value: t("+19,6%", "+19.6%"), label: t("crescimento", "growth"), description: t("+3.270 seguidores em 30 dias", "+3,270 followers in 30 days") },
-            { value: t("23 mil", "23K"), label: t("visitas ao perfil", "profile visits"), description: t("nos últimos 30 dias", "in the last 30 days") },
-            { value: "122", label: t("toques no link", "link taps"), description: t("da bio, em 30 dias", "from the bio, in 30 days") },
+            { value: t("25 mil+", "25K+"), label: t("seguidores", "followers"), description: t("Instagram · dez/2026", "Instagram · Dec 2026") },
+            { value: t("20,6 mil", "20.6K"), label: t("views por Reel", "views per Reel"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
+            { value: t("27,1 mil", "27.1K"), label: t("views por post", "views per post"), description: t("média dos 8 melhores · 30d", "top 8 average · 30d") },
+            { value: t("5,8 mil", "5.8K"), label: t("views por Story", "views per Story"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
+            { value: t("2,07 mi", "2.07M"), label: t("visualizações", "views"), description: t("30 dias · nov/2026", "30 days · Nov 2026") },
+            { value: t("90 mil", "90K"), label: t("interações", "interactions"), description: t("30 dias · nov/2026", "30 days · Nov 2026") },
           ]}
         />
       )}
