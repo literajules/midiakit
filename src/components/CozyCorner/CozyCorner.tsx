@@ -11,6 +11,7 @@ import DesktopPOV from "./DesktopPOV/DesktopPOV";
 import MiniDesktopScreen from "./DesktopPOV/MiniDesktopScreen";
 import DjiPhotobooth from "./DjiPhotobooth";
 import Guestbook from "./Guestbook";
+import FichaModal from "@/components/Quarto/FichaModal";
 import { COZY_CORNER_HOTSPOTS } from "./hotspots";
 import "./CozyCorner.css";
 
@@ -59,7 +60,7 @@ function centerOf(el: HTMLElement): OriginPoint {
 const COZY_CORNER_LAYOUT = { focalX: 0.524, panTrigger: 0.75 };
 const hotspots: HotspotDef[] = [
   ...COZY_CORNER_HOTSPOTS,
-  { id: "guestbook", label: "Caderno", destination: "Livro de visitas", teaser: "meu journal", cx: 16.6, cy: 82.5, w: 28, h: 20, enabled: true },
+  { id: "guestbook", label: "Caderno", destination: "Ficha de contato para marcas", teaser: "vamos criar juntos?", cx: 16.6, cy: 82.5, w: 28, h: 20, enabled: true },
 ];
 
 /**
@@ -109,6 +110,7 @@ export default function CozyCorner({
   const [initialFolder, setInitialFolder] = useState<"work" | "projects" | null>(null);
   const [djiOpen, setDjiOpen] = useState(false);
   const [guestbook, setGuestbook] = useState<{ selfie: string | null } | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const [origin, setOrigin] = useState<OriginPoint | null>(null);
 
   const [steamOn, setSteamOn] = useState(false);
@@ -140,7 +142,7 @@ export default function CozyCorner({
       return;
     }
     if (def.id === "guestbook") {
-      setGuestbook({ selfie: null });
+      setContactOpen(true);
       return;
     }
     if (def.id === "dji") {
@@ -164,7 +166,9 @@ export default function CozyCorner({
         sceneH={CAFE_SCENE_HEIGHT}
         imageSrc="/images/cafe/cafe-scene.webp"
         imageAlt="Mesa de madeira numa cafeteria ao lado da janela: MacBook aberto no centro, café gelado com chantilly, caderno aberto, máquina de café Breville ao fundo, câmera DJI, recibo da cafeteria, fones de ouvido e um abajur aceso."
-        hotspots={hotspots}
+        hotspots={hotspots.map((def) => def.id === "guestbook"
+          ? { ...def, teaser: t("vamos criar juntos?", "let’s create together?") }
+          : def)}
         onActivate={handleActivate}
         activeId={activeId}
         onHotspotHover={handleHover}
@@ -215,6 +219,7 @@ export default function CozyCorner({
       {djiOpen && <DjiPhotobooth onClosed={() => setDjiOpen(false)} originPoint={origin}
         onJournal={(selfie) => { setDjiOpen(false); setGuestbook({ selfie }); }} />}
       {guestbook && <Guestbook selfie={guestbook.selfie} onClosed={() => setGuestbook(null)} />}
+      {contactOpen && <FichaModal onClosed={() => setContactOpen(false)} />}
     </>
   );
 }
