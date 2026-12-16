@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { usePrefersReducedMotion } from "@/lib/motion";
 import SceneModal from "@/components/SceneModal/SceneModal";
@@ -38,7 +38,7 @@ const TYPE_MS = 36; // por caractere, do título
  * o efeito rodar de novo por qualquer outro motivo. */
 function useRevealOnce(ready: boolean, onReveal: () => void) {
   const firedRef = useRef(false);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || firedRef.current) return;
     firedRef.current = true;
     onReveal();
@@ -137,7 +137,7 @@ function NoteChartDonut({ ariaLabel, slices, reveal }: NoteChart & { reveal: boo
             stroke={a.color}
             strokeWidth={stroke}
             pathLength={100}
-            strokeDasharray={`${a.pct} ${100 - a.pct}`}
+            strokeDasharray={reduced || reveal ? `${a.pct} ${100 - a.pct}` : "0 100"}
             strokeDashoffset={a.dashoffset}
           />
         ))}
@@ -169,7 +169,7 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
   const fieldsRef = useRef<HTMLDListElement>(null);
   const [opened, setOpened] = useState(false);
   const [typed, setTyped] = useState(0);
-  const typingDone = typed >= title.length;
+  const typingDone = opened && (reduced || typed >= title.length);
 
   // título digitado letra por letra, só depois que o papel termina de abrir
   // (`onOpened`, ver SceneModal.tsx). Some com a grade de métricas ANTES
@@ -183,11 +183,7 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
       setTyped(title.length);
       return;
     }
-    // esconde a grade ANTES do título começar a digitar — só quando vamos
-    // mesmo animar a revelação dela depois (ver `useRevealOnce` abaixo);
-    // com movimento reduzido ela nunca é escondida, então não precisa de
-    // revelação nenhuma.
-    if (fieldsRef.current) gsap.set(fieldsRef.current.children, { opacity: 0, y: 14 });
+    // Os dados já ficam invisíveis desde a primeira renderização (ver JSX).
     setTyped(0);
     const id = window.setInterval(() => {
       setTyped((n) => {
@@ -207,7 +203,7 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
   useRevealOnce(typingDone && !reduced, () => {
     const el = fieldsRef.current;
     if (!el) return;
-    gsap.to(el.children, { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out" });
+    gsap.fromTo(el.children, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" });
   });
 
   return (
@@ -234,12 +230,16 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
           <h2 id={titleId} className="note-modal__title">
             <span className="sr-only">{title}</span>
             <span aria-hidden="true">
-              {title.slice(0, typed)}
+              {reduced ? title : title.slice(0, typed)}
               <span className={`note-modal__title-caret${typingDone ? " is-done" : ""}`} />
             </span>
           </h2>
-          {chart && <NoteChartDonut ariaLabel={chart.ariaLabel} slices={chart.slices} reveal={typingDone} />}
-          <dl ref={fieldsRef} className="note-modal__fields">
+          {chart && (
+            <div style={{ visibility: typingDone ? "visible" : "hidden" }} aria-hidden={!typingDone}>
+              <NoteChartDonut ariaLabel={chart.ariaLabel} slices={chart.slices} reveal={typingDone} />
+            </div>
+          )}
+          <dl ref={fieldsRef} className="note-modal__fields" style={{ visibility: typingDone ? "visible" : "hidden" }} aria-hidden={!typingDone}>
             {fields.map((f) => (
               <div className="note-modal__field" key={f.label}>
                 <dt>{f.value}</dt>
