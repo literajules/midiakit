@@ -170,6 +170,8 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
   const [opened, setOpened] = useState(false);
   const [typed, setTyped] = useState(0);
   const typingDone = opened && (reduced || typed >= title.length);
+  // Never mount real statistics until the title is complete. This avoids
+  // first-paint flashes even when styles or GSAP initialize late on iOS.
 
   // título digitado letra por letra, só depois que o papel termina de abrir
   // (`onOpened`, ver SceneModal.tsx). Some com a grade de métricas ANTES
@@ -184,7 +186,6 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
       return;
     }
     // Os dados já ficam invisíveis desde a primeira renderização (ver JSX).
-    setTyped(0);
     const id = window.setInterval(() => {
       setTyped((n) => {
         if (n >= title.length) {
@@ -226,20 +227,19 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/notes/note-washi.png" alt="" aria-hidden="true" draggable={false} className="note-modal__washi" />
 
-        <div className="note-modal__content">
-          <h2 id={titleId} className="note-modal__title">
+        <div className="note-modal__content" style={{ justifyContent: "flex-start" }}>
+          <h2 id={titleId} className="note-modal__title" style={{ display: "grid" }}>
             <span className="sr-only">{title}</span>
-            <span aria-hidden="true">
-              {reduced ? title : title.slice(0, typed)}
-              <span className={`note-modal__title-caret${typingDone ? " is-done" : ""}`} />
+            <span aria-hidden="true" style={{ gridArea: "1 / 1", visibility: "hidden" }}>{title}</span>
+            <span aria-hidden="true" style={{ gridArea: "1 / 1" }}>
+              {opened ? (reduced ? title : title.slice(0, typed)) : ""}
+              {opened && <span className={`note-modal__title-caret${typingDone ? " is-done" : ""}`} />}
             </span>
           </h2>
-          {chart && (
-            <div style={{ visibility: typingDone ? "visible" : "hidden" }} aria-hidden={!typingDone}>
-              <NoteChartDonut ariaLabel={chart.ariaLabel} slices={chart.slices} reveal={typingDone} />
-            </div>
+          {typingDone && chart && (
+            <NoteChartDonut ariaLabel={chart.ariaLabel} slices={chart.slices} reveal />
           )}
-          <dl ref={fieldsRef} className="note-modal__fields" style={{ visibility: typingDone ? "visible" : "hidden" }} aria-hidden={!typingDone}>
+          {typingDone && <dl ref={fieldsRef} className="note-modal__fields">
             {fields.map((f) => (
               <div className="note-modal__field" key={f.label}>
                 <dt>{f.value}</dt>
@@ -249,7 +249,7 @@ export default function NoteModal({ onClosed, originPoint, title, fields, titleI
                 </dd>
               </div>
             ))}
-          </dl>
+          </dl>}
         </div>
       </div>
     </SceneModal>
