@@ -354,3 +354,104 @@
   .quick-nav-panel--finder .quick-nav-panel__logo { transition: none; }
   .quick-nav-panel--finder .quick-nav-panel__brand:hover .quick-nav-panel__logo { transform: none; }
 }
+
+/* Compact Finder gallery: native wheel scrolling stays continuous, arrows smooth. */
+.scene-modal__dialog.quick-nav-panel--finder { width: min(660px, 100%); }
+.quick-nav-panel--finder .quick-nav-panel__body { padding: 9px 20px 15px; }
+.brand-finder__toolbar { justify-content: flex-end; margin: 0; }
+.brand-finder__arrows button { width: 32px; height: 32px; }
+.quick-nav-panel--finder .quick-nav-panel__brands {
+  gap: 15px; padding: 12px 8px 12px; scroll-snap-type: none; scroll-behavior: auto;
+}
+.quick-nav-panel--finder .quick-nav-panel__brand { flex-basis: 95px; gap: 8px; }
+.quick-nav-panel--finder .quick-nav-panel__logo { width: 80px; height: 80px; border-radius: 17px; }
+@media (max-width: 520px) {
+  .quick-nav-panel--finder .quick-nav-panel__body { padding: 8px 12px 12px; }
+  .quick-nav-panel--finder .quick-nav-panel__brands { gap: 10px; padding: 12px 5px; }
+  .quick-nav-panel--finder .quick-nav-panel__brand { flex-basis: 86px; }
+  .quick-nav-panel--finder .quick-nav-panel__logo { width: 72px; height: 72px; border-radius: 15px; }
+  .brand-finder__arrows button { width: 44px; height: 44px; }
+}
+
+/* Editorial package spread, inspired by pastel desktop windows. */
+.scene-modal__dialog.quick-nav-panel--editorial {
+  width: min(980px, 100%);
+  max-height: min(88dvh, 820px);
+  padding: 0;
+  border-radius: 18px;
+  background: #302320;
+  color: #fbefd2;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+.quick-nav-panel--editorial .scene-modal__close {
+  color: #fff4df;
+  background: rgba(255,255,255,.13);
+  z-index: 2;
+}
+.quick-nav-panel--editorial .scene-modal__close:hover { background: rgba(255,255,255,.24); }
+.quick-nav-panel--editorial .quick-nav-panel__body {
+  max-height: min(88dvh, 820px);
+  padding: 32px 34px 22px;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+.offer-header { text-align: center; margin: 0 0 22px; }
+.offer-kicker { font-size: 10px; letter-spacing: .19em; color: #d5c3ab; font-weight: 600; }
+.quick-nav-panel--editorial .offer-header h2 {
+  color: #f7eac9; margin: 12px 0 14px;
+  font: 700 clamp(2rem,5vw,3.6rem)/1.02 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  letter-spacing: -.06em;
+}
+.offer-header h2 em { font: italic 400 1.12em/1 Georgia, serif; letter-spacing: -.055em; }
+.offer-switch {
+  display: inline-flex; gap: 4px; padding: 4px;
+  border: 1px solid #766057; border-radius: 999px; background: #42312b;
+}
+.offer-switch button {
+  min-width: 100px; min-height: 40px; padding: 8px 20px;
+  border: 0; border-radius: 999px; background: transparent; color: #f5e9d4;
+  font: 650 13px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif; cursor: pointer;
+}
+.offer-switch button[aria-pressed="true"] { background: #f6ebd0; color: #302320; }
+.quick-nav-panel--editorial .offer-header p { color: #dfd1c0; font-size: 13px; margin: 12px 0 0; }
+.offer-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.offer-card {
+  min-width: 0; border-radius: 15px; padding: 20px 18px 16px;
+  background: #e4f2f4; color: #302320;
+  display: flex; flex-direction: column; box-shadow: 0 8px 18px rgba(0,0,0,.17);
+}
+.offer-card--1 { background: #f4e9b8; }
+.offer-card--2 { background: #edc8d0; }
+.offer-dots { display: flex; gap: 5px; margin-bottom: 19px; }
+.offer-dots i { width: 8px; height: 8px; background: #ff605c; border-radius: 50%; }
+.offer-dots i:nth-child(2) { background: #ffbd44; }
+.offer-dots i:nth-child(3) { background: #28c840; }
+.offer-name { color: #6d554b; font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 700; }
+.quick-nav-panel--editorial .offer-card h3 {
+  margin: 9px 0 14px; min-height: 2.25em; color: #302320;
+  font: italic 400 clamp(1.4rem,2.8vw,2rem)/1.13 Georgia,serif;
+  letter-spacing: -.035em;
+}
+.offer-card ul {
+  border-top: 1px solid rgba(48,35,32,.18); margin: 0 0 24px; padding: 13px 0 0;
+  list-style: none; display: grid; gap: 10px; font-size: 13px; line-height: 1.4;
+}
+.offer-card li { position: relative; padding-left: 18px; }
+.offer-card li::before { content: "✓"; position: absolute; left: 0; }
+.offer-card button {
+  margin-top: auto; min-height: 44px; border: 0; border-radius: 999px;
+  background: #302320; color: #fff4dc; font: 600 12px -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  padding: 9px 12px; cursor: pointer;
+}
+.offer-card button:hover { background: #5e3337; }
+.offer-card button span { margin-left: 5px; }
+.offer-switch button:focus-visible, .offer-card button:focus-visible { outline: 2px solid #98634d; outline-offset: 3px; }
+.quick-nav-panel--editorial .offer-note { margin: 20px 0 0; text-align: center; color: #d7c8b7; font-size: 11px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .quick-nav-panel--editorial .quick-nav-panel__body { padding: 28px 18px 20px; }
+  .offer-header { margin-bottom: 18px; }
+  .offer-grid { grid-template-columns: 1fr; gap: 12px; }
+  .offer-card { padding: 17px; }
+  .offer-card h3 { min-height: 0 !important; }
+  .offer-dots { margin-bottom: 12px; }
+  .offer-card ul { margin-bottom: 16px; }
+}

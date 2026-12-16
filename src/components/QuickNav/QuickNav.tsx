@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/Language";
 import SceneModal from "@/components/SceneModal/SceneModal";
 import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/DesktopPOV/projects";
@@ -26,14 +26,50 @@ const NAV_ITEMS: NavItem[] = [
   { id: "contact", pt: "Contato", en: "Contact", hintPt: "Vamos criar juntos?", hintEn: "Let's create together?", target: { scene: "quarto", contact: true } },
 ];
 
-const FORMATS = [
-  { name: "Reels", pt: "Vídeos para Instagram", en: "Instagram videos" },
-  { name: "TikTok", pt: "Conteúdo nativo da plataforma", en: "Platform-native content" },
-  { name: "Stories", pt: "Rituais e experiências do dia a dia", en: "Everyday rituals and experiences" },
-  { name: "UGC", pt: "Conteúdo para os canais da marca", en: "Content for brand channels" },
-  { name: "YouTube", pt: "Narrativas em vídeo", en: "Video storytelling" },
-  { name: "Eventos e viagens", enName: "Events & travel", pt: "Experiências e ativações", en: "Experiences and activations" },
-];
+type OfferType = "influ" | "ugc";
+type Offer = { name: string; pt: string; en: string; items: [string, string][] };
+const OFFERS: Record<OfferType, Offer[]> = {
+  influ: [
+    { name: "Signature", pt: "Ação pontual", en: "One-off campaign", items: [
+      ["Reels ou TikTok", "Reels or TikTok"],
+      ["Stories ou carrossel", "Stories or carousel"],
+      ["Conceito criativo e produção", "Creative concept and production"],
+      ["Publicação no meu perfil", "Published on my profile"],
+    ] },
+    { name: "Campaign", pt: "Presença multiplataforma", en: "Multi-platform presence", items: [
+      ["Reels, Stories e TikTok", "Reels, Stories and TikTok"],
+      ["Carrosséis e YouTube sob consulta", "Carousels and YouTube on request"],
+      ["Narrativa integrada à campanha", "Integrated campaign storytelling"],
+      ["Cronograma de publicações", "Publication schedule"],
+    ] },
+    { name: "Together", pt: "Parcerias de longo prazo", en: "Long-term partnerships", items: [
+      ["Embaixadoria de marca", "Brand ambassadorship"],
+      ["Conteúdos recorrentes", "Recurring content"],
+      ["Eventos, viagens e ativações", "Events, travel and activations"],
+      ["Escopo personalizado", "Custom scope"],
+    ] },
+  ],
+  ugc: [
+    { name: "Essential", pt: "Conteúdo avulso", en: "Individual content", items: [
+      ["Vídeo vertical UGC", "Vertical UGC video"],
+      ["Unboxing, review ou demonstração", "Unboxing, review or demonstration"],
+      ["Roteiro, gravação e edição", "Script, filming and editing"],
+      ["Entrega para canais da marca", "Delivery for brand channels"],
+    ] },
+    { name: "Creative Pack", pt: "Pacote de conteúdos", en: "Content bundle", items: [
+      ["Múltiplos vídeos UGC", "Multiple UGC videos"],
+      ["Variações de hooks e CTAs", "Hook and CTA variations"],
+      ["Lifestyle, rotina e storytelling", "Lifestyle, routine and storytelling"],
+      ["Fotos ou B-roll, sob consulta", "Photos or B-roll on request"],
+    ] },
+    { name: "Studio", pt: "Produção recorrente", en: "Ongoing production", items: [
+      ["Conteúdos para campanhas", "Campaign content"],
+      ["Criativos para mídia paga", "Paid-media creatives"],
+      ["Variações de formato e conceito", "Format and concept variations"],
+      ["Escopo e frequência personalizados", "Custom scope and frequency"],
+    ] },
+  ],
+};
 
 function AppGlyph({ id }: { id: IconId }) {
   return (
@@ -85,10 +121,28 @@ export default function QuickNav({ onNavigate }: Props) {
   const [panel, setPanel] = useState<Panel | null>(null);
   const [selected, setSelected] = useState<ProjectCase | null>(null);
   const brandTrack = useRef<HTMLDivElement>(null);
+  const [offerType, setOfferType] = useState<OfferType>("influ");
+
+  useEffect(() => {
+    if (panel !== "brands" || selected) return;
+    const track = brandTrack.current;
+    const host = track?.closest(".quick-nav-panel--finder");
+    if (!track || !host) return;
+    const wheel = (event: Event) => {
+      const e = event as WheelEvent;
+      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      if (track.scrollWidth <= track.clientWidth) return;
+      e.preventDefault();
+      const multiplier = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? track.clientWidth : 1;
+      track.scrollLeft += e.deltaY * multiplier;
+    };
+    host.addEventListener("wheel", wheel, { passive: false });
+    return () => host.removeEventListener("wheel", wheel);
+  }, [panel, selected]);
 
   const scrollBrands = (direction: -1 | 1) => {
     const track = brandTrack.current;
-    if (track) track.scrollBy({ left: direction * Math.max(120, track.clientWidth * 0.8) });
+    if (track) track.scrollBy({ left: direction * Math.max(120, track.clientWidth * 0.8), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
   const closePanel = () => {
@@ -118,7 +172,7 @@ export default function QuickNav({ onNavigate }: Props) {
                   className={`quick-nav__link quick-nav__link--${item.id}`}
                   aria-label={`${t(item.pt, item.en)}: ${t(item.hintPt, item.hintEn)}`}
                   onClick={() => {
-                    if ("panel" in item) { setSelected(null); setPanel(item.panel); }
+                    if ("panel" in item) { setSelected(null); setOfferType("influ"); setPanel(item.panel); }
                     else onNavigate(item.target);
                   }}
                 >
@@ -137,7 +191,7 @@ export default function QuickNav({ onNavigate }: Props) {
       </div>
 
       {panel && (
-        <SceneModal onClosed={closePanel} dialogClassName={panel === "brands" ? "quick-nav-panel quick-nav-panel--finder" : "quick-nav-panel"} aria-labelledby="quick-nav-panel-title">
+        <SceneModal onClosed={closePanel} dialogClassName={panel === "brands" ? "quick-nav-panel quick-nav-panel--finder" : "quick-nav-panel quick-nav-panel--editorial"} aria-labelledby="quick-nav-panel-title">
           {panel === "brands" && (
             <header className="brand-finder__titlebar">
               <span className="brand-finder__window-dots" aria-hidden="true"><i /><i /></span>
@@ -148,10 +202,6 @@ export default function QuickNav({ onNavigate }: Props) {
             </header>
           )}
           <div className="quick-nav-panel__body">
-            {panel !== "brands" && <>
-              <span className="quick-nav-panel__eyebrow">LITERAJULES · MEDIA KIT</span>
-              <h2 id="quick-nav-panel-title">{t("Formatos & entregas", "Collaboration formats")}</h2>
-            </>}
             {panel === "brands" ? (
               selected ? (
                 <>
@@ -171,7 +221,6 @@ export default function QuickNav({ onNavigate }: Props) {
               ) : (
                 <>
                   <div className="brand-finder__toolbar">
-                    <span className="brand-finder__count">{brands.length} {t("marcas", "brands")}</span>
                     <div className="brand-finder__arrows">
                       <button type="button" aria-label={t("Marcas anteriores", "Previous brands")} onClick={() => scrollBrands(-1)}>
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
@@ -199,32 +248,32 @@ export default function QuickNav({ onNavigate }: Props) {
                       </button>
                     ))}
                   </div>
-                  <span className="brand-finder__scroll-hint">{t("Deslize para explorar", "Swipe to explore")} <span aria-hidden="true">↔</span></span>
                 </>
               )
             ) : (
               <>
-                <p>{t("Possibilidades de colaboração para diferentes objetivos de campanha.", "Creative collaborations for different campaign goals.")}</p>
-                <div className="quick-nav-panel__formats">
-                  {FORMATS.map((format) => (
-                    <div key={format.name}>
-                      <h3>{t(format.name, format.enName ?? format.name)}</h3>
-                      <p>{t(format.pt, format.en)}</p>
-                    </div>
+                <header className="offer-header">
+                  <span className="offer-kicker">LITERAJULES · MEDIA KIT</span>
+                  <h2 id="quick-nav-panel-title">{t("meus", "my")} <em>{t("pacotes", "packages")}</em></h2>
+                  <div className="offer-switch" role="group" aria-label={t("Tipo de colaboração", "Collaboration type")}>
+                    <button type="button" aria-pressed={offerType === "influ"} onClick={() => setOfferType("influ")}>Influ</button>
+                    <button type="button" aria-pressed={offerType === "ugc"} onClick={() => setOfferType("ugc")}>UGC</button>
+                  </div>
+                  <p>{offerType === "influ" ? t("Conteúdos publicados nos meus canais.", "Content published on my own channels.") : t("Conteúdos produzidos para os canais da sua marca.", "Content created for your brand’s channels.")}</p>
+                </header>
+                <div className="offer-grid" key={offerType}>
+                  {OFFERS[offerType].map((offer, i) => (
+                    <article className={"offer-card offer-card--" + i} key={offer.name}>
+                      <div className="offer-dots" aria-hidden="true"><i/><i/><i/></div>
+                      <span className="offer-name">{offer.name}</span>
+                      <h3>{t(offer.pt, offer.en)}</h3>
+                      <ul>{offer.items.map(([pt, en]) => <li key={pt}>{t(pt, en)}</li>)}</ul>
+                      <button type="button" onClick={() => navigate({ scene: "quarto", contact: true })}>{t("Solicitar proposta", "Request a proposal")} <span aria-hidden="true">↗</span></button>
+                    </article>
                   ))}
                 </div>
-                <button type="button" className="quick-nav-panel__back" onClick={() => navigate({ scene: "cozy-corner", openFolder: "work" })}>{t("Ver conteúdos autorais →", "Explore original content →")}</button>
-                <button type="button" className="quick-nav-panel__back" onClick={() => navigate({ scene: "cozy-corner", openFolder: "projects" })}>{t("Ver campanhas realizadas →", "See past campaigns →")}</button>
+                <p className="offer-note">{t("Formatos combináveis. Escopo, quantidades, prazos e direitos de uso definidos em proposta.", "Mix and match formats. Scope, quantities, timelines and usage rights are agreed in the proposal.")}</p>
               </>
-            )}
-            {panel === "brands" ? (
-              <footer className="brand-finder__footer">
-                <button type="button" className="brand-finder__contact" onClick={() => navigate({ scene: "quarto", contact: true })}>
-                  {t("Vamos criar juntos?", "Let's create together?")} <span aria-hidden="true">↗</span>
-                </button>
-              </footer>
-            ) : (
-              <button type="button" className="quick-nav-panel__cta" onClick={() => navigate({ scene: "quarto", contact: true })}>{t("Vamos criar juntos?", "Let's create together?")} ♡</button>
             )}
           </div>
         </SceneModal>
