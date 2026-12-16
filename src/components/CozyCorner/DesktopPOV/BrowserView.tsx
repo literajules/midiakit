@@ -50,22 +50,17 @@ function SubstackGlyph() {
   );
 }
 
-function ArticleCover({ url }: { url: string }) {
+function ArticlePreview({ url }: { url: string }) {
   return (
-    <a href={url} target="_blank" rel="noopener noreferrer" lang="pt-BR" className="browser-view__article">
-      <span style={{ letterSpacing: "0.18em", fontSize: 12 }}>LITERAJULES</span>
-      <svg width="98" height="94" viewBox="0 0 100 96" aria-hidden="true">
-        <path fill="#65724a" d="M48 32Q21 41 10 10Q41 9 48 32M47 31Q57 3 88 7Q72 34 47 31"/>
-        <path stroke="#595436" strokeWidth="2" fill="none" d="M44 43Q53 26 41 13M48 29L23 17M48 30L73 13"/>
-        <path fill="#60233e" d="M43 31Q53 41 66 52C103 89 24 111 23 70C23 53 42 47 43 31"/>
-        <path fill="#ffdfb9" d="M45 40C48 50 70 55 69 71C68 92 30 91 30 70C30 58 43 51 45 40"/>
-        <path fill="#ac4351" d="M46 49C51 57 65 59 65 70C65 85 35 86 35 70C35 62 44 57 46 49"/>
-        <path stroke="#ffc48f" strokeWidth="2" strokeLinecap="round" d="M47 59v2m-6 5v1m12-4v1m5 5v1m-9-1v1m-6 4v1m10 0v1"/>
-      </svg>
-      <strong style={{ font: "italic clamp(26px, 7cqi, 44px)/1.1 Georgia, serif", maxWidth: "13ch" }}>
-        eu sou a minha própria figueira
-      </strong>
-      <span>por Júlia Guyer</span>
+    <a href={url} target="_blank" rel="noopener noreferrer" className="browser-view__article">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/desktop/browser/substack-screenshot.webp"
+        alt="Jules on Substack — maybe I’ll never quite become"
+        width={2048}
+        height={1127}
+        className="browser-view__screenshot"
+      />
     </a>
   );
 }
@@ -128,7 +123,7 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
       maximizable={false}
     >
       <style>{`
-        .browser-view__tabs, .browser-view__scroll { container-type: inline-size; }
+        .browser-view__tabs { container-type: inline-size; }
         @container (max-width: 345px) {
           .browser-view__tab { padding: 5px 6px; gap: 4px; font-size: 12px; }
         }
@@ -138,12 +133,13 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
           .browser-view__tab.is-active { flex: 2; }
         }
         .browser-view__article {
-          display: flex; flex-direction: column; align-items: center; justify-content: center;
-          gap: 20px; min-height: 100%; box-sizing: border-box; padding: 24px 12px;
-          background: #fff9ef; color: #65263b; text-align: center; text-decoration: none;
-          font: 16px Georgia, serif;
+          display: flex; align-items: center; justify-content: center;
+          min-height: 100%; background: #000; overflow: hidden;
         }
-        .browser-view__article:hover strong { text-decoration: underline 1px; text-underline-offset: 5px; }
+        .browser-view__article .browser-view__screenshot {
+          flex: none; width: 174%; max-width: none;
+        }
+        .browser-view__article:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
       `}</style>
       <div className="browser-view__addressbar">
         <svg className="browser-view__lock" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
@@ -165,7 +161,7 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
             (no meio do print) quando se vinha do Instagram já rolado. */}
         <div key={current.id} className="browser-view__scroll">
           {current.id === "substack" ? (
-            <ArticleCover url={current.url} />
+            <ArticlePreview url={current.url} />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={current.screenshotSrc} alt={current.screenshotAlt} className="browser-view__screenshot" />
