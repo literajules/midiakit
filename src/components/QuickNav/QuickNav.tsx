@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLanguage } from "@/components/Language";
 import SceneModal from "@/components/SceneModal/SceneModal";
 import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/DesktopPOV/projects";
@@ -84,6 +84,12 @@ export default function QuickNav({ onNavigate }: Props) {
   const { language, setLanguage, t } = useLanguage();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [selected, setSelected] = useState<ProjectCase | null>(null);
+  const brandTrack = useRef<HTMLDivElement>(null);
+
+  const scrollBrands = (direction: -1 | 1) => {
+    const track = brandTrack.current;
+    if (track) track.scrollBy({ left: direction * Math.max(120, track.clientWidth * 0.8) });
+  };
 
   const closePanel = () => {
     setPanel(null);
@@ -131,10 +137,21 @@ export default function QuickNav({ onNavigate }: Props) {
       </div>
 
       {panel && (
-        <SceneModal onClosed={closePanel} dialogClassName="quick-nav-panel" aria-labelledby="quick-nav-panel-title">
+        <SceneModal onClosed={closePanel} dialogClassName={panel === "brands" ? "quick-nav-panel quick-nav-panel--finder" : "quick-nav-panel"} aria-labelledby="quick-nav-panel-title">
+          {panel === "brands" && (
+            <header className="brand-finder__titlebar">
+              <span className="brand-finder__window-dots" aria-hidden="true"><i /><i /></span>
+              <h2 id="quick-nav-panel-title">{t("Marcas parceiras", "Brand collaborations")}</h2>
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true" className="brand-finder__view-icon">
+                <rect x="2.5" y="4" width="6" height="12" rx="1.4"/><rect x="11.5" y="4" width="6" height="12" rx="1.4"/>
+              </svg>
+            </header>
+          )}
           <div className="quick-nav-panel__body">
-            <span className="quick-nav-panel__eyebrow">LITERAJULES · MEDIA KIT</span>
-            <h2 id="quick-nav-panel-title">{panel === "brands" ? t("Marcas parceiras", "Brand collaborations") : t("Formatos & entregas", "Collaboration formats")}</h2>
+            {panel !== "brands" && <>
+              <span className="quick-nav-panel__eyebrow">LITERAJULES · MEDIA KIT</span>
+              <h2 id="quick-nav-panel-title">{t("Formatos & entregas", "Collaboration formats")}</h2>
+            </>}
             {panel === "brands" ? (
               selected ? (
                 <>
@@ -153,17 +170,36 @@ export default function QuickNav({ onNavigate }: Props) {
                 </>
               ) : (
                 <>
-                  <p>{t("Clique em uma marca para conhecer os projetos que criamos juntos.", "Choose a brand to explore our projects.")}</p>
-                  <div className="quick-nav-panel__brands">
+                  <div className="brand-finder__toolbar">
+                    <span className="brand-finder__count">{brands.length} {t("marcas", "brands")}</span>
+                    <div className="brand-finder__arrows">
+                      <button type="button" aria-label={t("Marcas anteriores", "Previous brands")} onClick={() => scrollBrands(-1)}>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+                      </button>
+                      <button type="button" aria-label={t("Próximas marcas", "Next brands")} onClick={() => scrollBrands(1)}>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div ref={brandTrack} className="quick-nav-panel__brands" role="region" tabIndex={0} aria-label={t("Galeria horizontal de marcas parceiras", "Horizontal brand gallery")}
+                    onKeyDown={(event) => {
+                      if (event.target !== event.currentTarget) return;
+                      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                        event.preventDefault();
+                        scrollBrands(event.key === "ArrowLeft" ? -1 : 1);
+                      }
+                    }}>
                     {brands.map((brand) => (
-                      <button key={brand.id} type="button" className="quick-nav-panel__brand" onClick={() => setSelected(brand)}>
+                      <button key={brand.id} type="button" className="quick-nav-panel__brand" onClick={() => setSelected(brand)}
+                        aria-label={t("Ver campanha: ", "View campaign: ") + brand.brand}>
                         <span className="quick-nav-panel__logo">
-                          {brand.imageUrl ? <img src={brand.imageUrl} alt="" loading="lazy" /> : brand.brand?.slice(0, 1)}
+                          {brand.imageUrl ? <img src={brand.imageUrl} alt="" loading="lazy" draggable={false} /> : brand.brand?.slice(0, 1)}
                         </span>
                         <span>{brand.brand}</span>
                       </button>
                     ))}
                   </div>
+                  <span className="brand-finder__scroll-hint">{t("Deslize para explorar", "Swipe to explore")} <span aria-hidden="true">↔</span></span>
                 </>
               )
             ) : (
@@ -181,7 +217,15 @@ export default function QuickNav({ onNavigate }: Props) {
                 <button type="button" className="quick-nav-panel__back" onClick={() => navigate({ scene: "cozy-corner", openFolder: "projects" })}>{t("Ver campanhas realizadas →", "See past campaigns →")}</button>
               </>
             )}
-            <button type="button" className="quick-nav-panel__cta" onClick={() => navigate({ scene: "quarto", contact: true })}>{t("Vamos criar juntos?", "Let's create together?")} ♡</button>
+            {panel === "brands" ? (
+              <footer className="brand-finder__footer">
+                <button type="button" className="brand-finder__contact" onClick={() => navigate({ scene: "quarto", contact: true })}>
+                  {t("Vamos criar juntos?", "Let's create together?")} <span aria-hidden="true">↗</span>
+                </button>
+              </footer>
+            ) : (
+              <button type="button" className="quick-nav-panel__cta" onClick={() => navigate({ scene: "quarto", contact: true })}>{t("Vamos criar juntos?", "Let's create together?")} ♡</button>
+            )}
           </div>
         </SceneModal>
       )}
