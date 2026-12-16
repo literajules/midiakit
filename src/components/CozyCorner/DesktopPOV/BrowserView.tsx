@@ -10,10 +10,10 @@ type ProfileBookmark = {
   label: string;
   url: string;
   badge: { icon: "text"; text: string; background: string } | { icon: "instagram" | "substack"; background: string };
-} & (
-  | { id: "instagram" | "linkedin"; screenshotSrc: string; screenshotAlt: string }
-  | { id: "substack" }
-);
+  id: "instagram" | "linkedin" | "substack";
+  screenshotSrc: string;
+  screenshotAlt: string;
+};
 
 type ProfileId = ProfileBookmark["id"];
 
@@ -38,6 +38,8 @@ const TABS: ProfileBookmark[] = [
     id: "substack",
     label: "Substack",
     url: "https://literajules.substack.com/p/eu-sou-a-minha-propria-figueira?utm_source=direct&r=8u4v3i&utm_campaign=post-expanded-share&utm_medium=post%20viewer",
+    screenshotSrc: "/images/desktop/browser/substack-screenshot.webp",
+    screenshotAlt: "Jules on Substack — maybe I’ll never quite become",
     badge: { icon: "substack", background: "#ff6719" },
   },
 ];
@@ -47,21 +49,6 @@ function SubstackGlyph() {
     <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="white">
       <path d="M3 2h18v2H3zM3 6h18v2H3zM3 10h18v12l-9-5-9 5z" />
     </svg>
-  );
-}
-
-function ArticlePreview({ url }: { url: string }) {
-  return (
-    <a href={url} target="_blank" rel="noopener noreferrer" className="browser-view__article">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/desktop/browser/substack-screenshot.webp"
-        alt="Jules on Substack — maybe I’ll never quite become"
-        width={2048}
-        height={1127}
-        className="browser-view__screenshot"
-      />
-    </a>
   );
 }
 
@@ -132,14 +119,6 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
           .browser-view__tab { flex: 1; justify-content: center; }
           .browser-view__tab.is-active { flex: 2; }
         }
-        .browser-view__article {
-          display: flex; align-items: center; justify-content: center;
-          min-height: 100%; background: #000; overflow: hidden;
-        }
-        .browser-view__article .browser-view__screenshot {
-          flex: none; width: 174%; max-width: none;
-        }
-        .browser-view__article:focus-visible { outline: 2px solid var(--pink); outline-offset: -2px; }
       `}</style>
       <div className="browser-view__addressbar">
         <svg className="browser-view__lock" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
@@ -155,29 +134,24 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
       </div>
 
       <div className="browser-view__page">
-        {/* key no contêiner de rolagem (não só na imagem): remonta o `div`
-            inteiro ao trocar de aba, senão o scrollTop fica "herdado" da
-            aba anterior — por isso o LinkedIn parecia abrir desalinhado
-            (no meio do print) quando se vinha do Instagram já rolado. */}
-        <div key={current.id} className="browser-view__scroll">
-          {current.id === "substack" ? (
-            <ArticlePreview url={current.url} />
-          ) : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={current.screenshotSrc} alt={current.screenshotAlt} className="browser-view__screenshot" />
-          )}
-        </div>
         <a
-          className="browser-view__cta"
+          key={current.id}
+          className="browser-view__scroll"
           href={current.url}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={t(`Abrir ${current.label} em outra aba`, `Open ${current.label} in a new tab`)}
         >
-          {current.id === "substack" ? t("Ler no Substack", "Read on Substack") : t("Abrir perfil real", "Open profile")}{" "}
-          <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M2 10L10 2M3 2h7v7" stroke="currentColor" strokeWidth="1.5" fill="none" />
-          </svg>
+          <span className={current.id === "substack" ? "browser-view__article" : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={current.screenshotSrc} alt={current.screenshotAlt} className="browser-view__screenshot" />
+          </span>
         </a>
+        <span className="browser-view__hint" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 12 12 4M4 4h8v8" />
+          </svg>
+        </span>
       </div>
     </DesktopWindow>
   );

@@ -95,10 +95,8 @@
   cursor: default;
 }
 
-/* ——— Conteúdo da aba ativa: print do perfil + botão fixo pra abrir o
-   perfil real. A barra de título e a barra de endereço ficam fixas; só a
-   área do print rola (nunca a janela toda). ——— */
 .browser-view__page {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -106,6 +104,8 @@
 }
 
 .browser-view__scroll {
+  cursor: pointer;
+  text-decoration: none;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -121,25 +121,47 @@
   user-select: none;
 }
 
-/* ——— Botão fixo: único jeito de ir pro perfil real (nova aba) ——— */
-.browser-view__cta {
+.browser-view__article {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  background: #000;
+  overflow: hidden;
+}
+
+.browser-view__article .browser-view__screenshot {
   flex: none;
-  display: block;
-  padding: 11px 16px;
-  border-top: 1px solid #e4e4ea;
-  background: var(--burgundy);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.86rem;
-  text-align: center;
-  text-decoration: none;
+  width: 174%;
+  max-width: none;
 }
 
-.browser-view__cta:hover {
-  filter: brightness(1.1);
+.browser-view__hint {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(36 18 18 / 78%);
+  color: white;
+  pointer-events: none;
+  opacity: 0;
 }
 
-.browser-view__cta:focus-visible {
+@media (prefers-reduced-motion: no-preference) {
+  .browser-view__hint { transition: opacity 150ms ease; }
+}
+
+@media (hover: hover) {
+  .browser-view__scroll:hover + .browser-view__hint { opacity: 1; }
+}
+
+.browser-view__scroll:focus-visible {
   outline: 2px solid var(--pink);
-  outline-offset: -3px;
+  outline-offset: -2px;
 }
+
+.browser-view__scroll:focus-visible + .browser-view__hint { opacity: 1; }
