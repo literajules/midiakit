@@ -109,7 +109,7 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
           onClick={() => setActiveId(tab.id)}
         >
           <span className="browser-view__tab-icon" aria-hidden="true" style={{ background: tab.badge.background }}>
-            {tab.badge.icon === "instagram" ? <InstagramGlyph /> : tab.badge.icon === "substack" ? <SubstackGlyph /> : tab.badge.text}
+            {tab.badge.icon === "text" ? tab.badge.text : tab.badge.icon === "substack" ? <SubstackGlyph /> : <InstagramGlyph />}
           </span>
           <span className="browser-view__tab-label">{tab.label}</span>
         </button>
