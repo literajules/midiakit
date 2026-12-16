@@ -488,6 +488,8 @@
 
 .folder-window--projects .folder-window__grid {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: flex-start;
   justify-content: center;
   gap: clamp(6px, 2vw, 20px);
@@ -495,7 +497,7 @@
   background: #fbfaf8;
 }
 .folder-window--projects .folder-window__item {
-  flex: 0 1 82px;
+  flex: 0 0 82px;
   min-width: 0;
   width: auto;
   padding: 6px;

@@ -98,7 +98,7 @@ export default function FolderWindow({ folderId, onClose, onFocus, zIndex, initi
 
             {folderId === "projects" ? (
               <section className="folder-window__screening" key={selected.id} aria-label={selected.brand}>
-                <h3 className="folder-window__format-title">{selected.format}</h3>
+                <h3 className="folder-window__format-title">{selected.format ?? selected.brand}</h3>
                 <div className="folder-window__screening-videos">
                   {(selected.deliveries ?? (videoUrl ? [{ title: displayName(selected), videoUrl, posterUrl: undefined }] : [])).map((item) => (
                     <video
@@ -235,7 +235,7 @@ export default function FolderWindow({ folderId, onClose, onFocus, zIndex, initi
                   {displayName(project).trim().charAt(0).toUpperCase() || "?"}
                 </span>
               )}
-              {folderId !== "projects" && <span className="folder-window__item-label">{displayName(project)}</span>}
+              <span className="folder-window__item-label">{project.brand ?? displayName(project)}</span>
             </button>
           ))}
         </div>

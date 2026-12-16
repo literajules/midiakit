@@ -59,15 +59,28 @@ export type ProjectCase = {
   demo?: boolean;
 };
 
-/* ───────────── CONTEÚDO DEFINITIVO (Jules) ─────────────
-   As 3 marcas abaixo já são parcerias reais e JÁ FORAM ENTREGUES pra cada
-   marca — o vídeo em si está pronto e no ar (ver public/videos/projects/).
-   O que falta é só o TEXTO deste site (o que foi pedido, formato, link,
-   categoria) — por isso `role`/`description` continuam como estão até a
-   Jules mandar esse texto. Sem selo de "rascunho": a entrega não é
-   rascunho, só a descrição aqui no site é que está pendente. */
+const recentCampaigns: ProjectCase[] = [
+  { id: "pantene", brand: "Pantene" },
+  { id: "pilao", brand: "Pilão" },
+  { id: "keeta", brand: "Keeta" },
+  { id: "md-vinyl", brand: "MD Vinyl" },
+  { id: "skeelo", brand: "Skeelo" },
+  { id: "lor", brand: "L’OR" },
+].map(({ id, brand }) => ({
+  id,
+  brand,
+  description: "",
+  imageUrl: `/images/desktop/brands/${id}.svg`,
+  deliveries: [{
+    title: brand,
+    videoUrl: `/videos/projects/${id}.mp4`,
+    posterUrl: `/images/desktop/projects/${id}.jpg`,
+  }],
+  videoAspect: { w: 540, h: 960 },
+}));
 
 export const PROJECTS: ProjectCase[] = [
+  ...recentCampaigns,
   {
     id: "oui-paris",
     format: "TikTok",
