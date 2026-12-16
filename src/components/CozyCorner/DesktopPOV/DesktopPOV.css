@@ -253,3 +253,151 @@
 @media (max-width: 350px) {
   .desktop-pov__brand { width: 68px; }
 }
+
+/* Mobile: o deslocamento em pixels do Finder é adequado para desktop,
+   mas corta janelas e seus controles em telas estreitas. No celular todas
+   as janelas ocupam o espaço útil do palco, sem deslocamento ou arraste
+   visual, mantendo a dock e o botão de saída disponíveis. */
+@media (max-width: 600px), (max-height: 450px) and (pointer: coarse) {
+  .scene-modal__dialog.desktop-pov__dialog {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-width: 0;
+  }
+
+  .desktop-pov__frame,
+  .desktop-pov__stage {
+    min-width: 0;
+  }
+
+  .desktop-pov__menubar {
+    gap: 10px;
+    padding-inline: 10px;
+  }
+
+  .desktop-pov__menubar-item {
+    display: none;
+  }
+
+  .desktop-pov__menubar-status {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  .desktop-pov__dialog .scene-modal__close {
+    z-index: 100;
+    top: calc(var(--desktop-pov-menubar-h, 30px) + 4px);
+    right: 8px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .desktop-pov__stage .desktop-window,
+  .desktop-pov__stage .desktop-window.is-maximized {
+    inset: 48px 8px calc(76px + env(safe-area-inset-bottom, 0px)) 8px;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    translate: none !important;
+    border-radius: 12px;
+  }
+
+  .desktop-pov__stage .desktop-window__titlebar {
+    cursor: default;
+    touch-action: pan-y;
+    gap: 8px;
+    padding: 6px 10px;
+    min-height: 44px;
+  }
+
+  .desktop-pov__stage .desktop-window__traffic {
+    gap: 4px;
+  }
+
+  .desktop-pov__stage .desktop-window__dot--close {
+    width: 36px;
+    height: 36px;
+    background: radial-gradient(circle, #ef5a52 0 7px, transparent 8px);
+  }
+
+  .desktop-pov__stage .desktop-window__dot--max {
+    pointer-events: none;
+  }
+
+  .desktop-pov__stage .desktop-window__titlebar-content,
+  .desktop-pov__stage .desktop-window__body {
+    min-width: 0;
+  }
+
+  .desktop-pov__stage .desktop-window__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .desktop-pov__stage .folder-window__grid,
+  .desktop-pov__stage .folder-window--projects .folder-window__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(76px, 100%), 1fr));
+    justify-items: center;
+    align-content: start;
+    gap: 12px 4px;
+    padding: 14px 8px;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .desktop-pov__stage .folder-window__item,
+  .desktop-pov__stage .folder-window--projects .folder-window__item {
+    width: 100%;
+    min-width: 0;
+    max-width: 90px;
+  }
+
+  .desktop-pov__stage .folder-window__detail {
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .desktop-pov__stage .folder-window__detail-media {
+    min-width: 0;
+    max-width: calc(100% - 20px);
+  }
+
+  .desktop-pov__stage .folder-window__screening-videos {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .desktop-pov__stage .folder-window__screening-videos video {
+    width: min(100%, 210px);
+    max-height: 55dvh;
+  }
+
+  .desktop-pov__folders {
+    top: 52px;
+    right: 8px;
+  }
+
+  .desktop-pov__brands {
+    top: 12px;
+    left: 8px;
+    max-width: calc(100% - 100px);
+    max-height: calc(100% - 90px - env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .desktop-pov__brand,
+  .desktop-pov__folder {
+    width: 68px;
+  }
+}
