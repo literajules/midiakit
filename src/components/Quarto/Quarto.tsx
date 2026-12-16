@@ -412,17 +412,17 @@ export default function Quarto({
           title={t("quem tá por aqui", "who’s here")}
           titleId="mural-note-title"
           chart={{
-            ariaLabel: t("Distribuição por gênero em 12/11/2026: 96,9% feminino, 3,1% outros", "Gender distribution on Nov 12, 2026: 96.9% women, 3.1% other"),
+            ariaLabel: t("Distribuição por gênero em 15/12/2026: 97,2% mulheres, 2,8% homens", "Gender distribution on Dec 15, 2026: 97.2% women, 2.8% men"),
             slices: [
-              { label: t("feminino", "women"), value: 96.9 },
-              { label: t("outros", "other"), value: 3.1 },
+              { label: t("mulheres", "women"), value: 97.2 },
+              { label: t("homens", "men"), value: 2.8 },
             ],
           }}
           fields={[
-            { value: t("96,9%", "96.9%"), label: t("público feminino", "women"), description: t("12 nov/2026", "Nov 12, 2026") },
-            { value: t("76,9%", "76.9%"), label: t("entre 18 e 34 anos", "ages 18–34"), description: t("12 nov/2026", "Nov 12, 2026") },
-            { value: t("95,7%", "95.7%"), label: t("público no Brasil", "audience in Brazil"), description: t("12 nov/2026", "Nov 12, 2026") },
-            { value: t("2,6%", "2.6%"), label: t("público em Portugal", "audience in Portugal"), description: t("04 nov/2026", "Nov 4, 2026") },
+            { value: t("97,2%", "97.2%"), label: t("público feminino", "women"), description: t("15 dez/2026", "Dec 15, 2026") },
+            { value: t("73,6%", "73.6%"), label: t("entre 18 e 34 anos", "ages 18–34"), description: t("15 dez/2026", "Dec 15, 2026") },
+            { value: "42%", label: t("entre 25 e 34 anos", "ages 25–34"), description: t("faixa principal · dez/2026", "top age group · Dec 2026") },
+            { value: t("95,6%", "95.6%"), label: t("público no Brasil", "audience in Brazil"), description: t("Portugal: 2,6% · nov/2026", "Portugal: 2.6% · Nov 2026") },
           ]}
         />
       )}
@@ -433,12 +433,12 @@ export default function Quarto({
           title={t("números de agora", "the numbers right now")}
           titleId="clock-note-title"
           fields={[
-            { value: t("33 mil+", "33K+"), label: t("seguidores", "followers"), description: t("25 mil+ IG · 8 mil+ TikTok", "25K+ IG · 8K+ TikTok") },
+            { value: t("31.059", "31,059"), label: t("seguidores no Instagram", "Instagram followers"), description: t("+52,7% · +10.711 líquidos em 30d", "+52.7% · +10,711 net in 30d") },
             { value: t("20,6 mil", "20.6K"), label: t("views por Reel", "views per Reel"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
             { value: t("27,1 mil", "27.1K"), label: t("views por post", "views per post"), description: t("média dos 8 melhores · 30d", "top 8 average · 30d") },
             { value: t("5,8 mil", "5.8K"), label: t("views por Story", "views per Story"), description: t("média dos 9 melhores · 30d", "top 9 average · 30d") },
-            { value: t("2,07 mi", "2.07M"), label: t("visualizações", "views"), description: t("30 dias · nov/2026", "30 days · Nov 2026") },
-            { value: t("90 mil", "90K"), label: t("interações", "interactions"), description: t("30 dias · nov/2026", "30 days · Nov 2026") },
+            { value: t("1,31 mi", "1.31M"), label: t("visualizações", "views"), description: t("16 nov – 15 dez/2026", "Nov 16 – Dec 15, 2026") },
+            { value: t("519,8 mil", "519.8K"), label: t("visualizadores", "viewers"), description: t("16 nov – 15 dez/2026", "Nov 16 – Dec 15, 2026") },
           ]}
         />
       )}
