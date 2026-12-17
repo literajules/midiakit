@@ -455,3 +455,18 @@
   .offer-dots { margin-bottom: 12px; }
   .offer-card ul { margin-bottom: 16px; }
 }
+
+/* Maracugina uses a portrait brand asset. Keep the centered wordmark inside the square tile. */
+.quick-nav-panel--finder .quick-nav-panel__logo:has(img[src$="/maracugina.jpg"]) {
+  position: relative;
+  background: #fbdc36;
+}
+.quick-nav-panel--finder .quick-nav-panel__logo img[src$="/maracugina.jpg"] {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
