@@ -116,3 +116,53 @@
 @media (prefers-reduced-motion: reduce) {
   .cozy-window-leaves { display: none; }
 }
+
+/* Mobile portrait: use a shorter panoramic window instead of scaling the
+   wide café photo to the entire screen height. RoomScene measures this
+   stage, so the photo, laptop overlay and percentage-based hotspots still
+   share exactly the same frame and horizontal pan. The bedroom is untouched. */
+@media (max-width: 767px) and (min-height: 480px) and (orientation: portrait) {
+  #cozy-corner.room-scene {
+    --cozy-mobile-scene-height: min(96vw, calc(100vh - 285px));
+    --cozy-mobile-scene-height: min(96vw, calc(100svh - 285px));
+    background: radial-gradient(ellipse at 50% 42%, #f7eedf, #e7d5ba);
+  }
+
+  #cozy-corner .room-scene__stage {
+    inset: auto 0;
+    top: max(56px, calc((100% - 160px - var(--cozy-mobile-scene-height)) / 2));
+    height: var(--cozy-mobile-scene-height);
+  }
+
+  #cozy-corner .room-scene__camera {
+    box-shadow: 0 8px 28px rgba(65, 35, 19, .15);
+  }
+
+  #cozy-corner .room-scene__pan-arrow {
+    top: calc(100% + 8px);
+    bottom: auto;
+    translate: none;
+  }
+
+  #cozy-corner .room-scene__hint {
+    top: calc(100% + 21px);
+    bottom: auto;
+    color: var(--burgundy);
+    letter-spacing: .06em;
+    text-shadow: none;
+  }
+
+  /* Keep the return button out of the panorama and its touch targets. */
+  #cozy-corner + .back-arrow {
+    top: max(12px, calc(env(safe-area-inset-top, 0px) + 8px));
+    translate: none;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  #cozy-corner + .back-arrow:hover,
+  #cozy-corner + .back-arrow:focus-visible {
+    transform: none;
+  }
+}
