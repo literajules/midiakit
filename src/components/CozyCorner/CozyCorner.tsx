@@ -2,7 +2,7 @@
 
 import { useLanguage } from "@/components/Language";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import RoomScene from "@/components/RoomScene/RoomScene";
 import type { HotspotDef } from "@/components/RoomScene/types";
@@ -33,6 +33,47 @@ const LAPTOP_SCREEN_CORNERS = {
 
 // Ponto de origem do vapor, em porcentagem da foto atual.
 const STEAM_POS = { left: 72, top: 10 };
+
+// Versão vertical própria para celular: o quadro ocupa 100% da tela sem
+// distorcer ou ampliar demais a fotografia horizontal. Os pontos foram
+// medidos na nova imagem (1122 × 1402); o desktop mantém a imagem original.
+const MOBILE_CAFE_WIDTH = 1122;
+const MOBILE_CAFE_HEIGHT = 1402;
+const MOBILE_CAFE_QUERY = "(max-width: 767px) and (orientation: portrait)";
+
+function subscribeMobileCafe(callback: () => void) {
+  const media = window.matchMedia(MOBILE_CAFE_QUERY);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+function useMobileCafe() {
+  return useSyncExternalStore(
+    subscribeMobileCafe,
+    () => window.matchMedia(MOBILE_CAFE_QUERY).matches,
+    () => false
+  );
+}
+
+function mobilePoint(x: number, y: number) {
+  return { x: (x / MOBILE_CAFE_WIDTH) * 100, y: (y / MOBILE_CAFE_HEIGHT) * 100 };
+}
+
+const MOBILE_LAPTOP_SCREEN_CORNERS = {
+  tl: mobilePoint(389, 624),
+  tr: mobilePoint(730, 624),
+  br: mobilePoint(735, 832),
+  bl: mobilePoint(385, 832),
+};
+
+const MOBILE_LAYOUT = { focalX: 559.5 / MOBILE_CAFE_WIDTH, panTrigger: 1 };
+const MOBILE_STEAM_POS = { left: (807 / MOBILE_CAFE_WIDTH) * 100, top: (380 / MOBILE_CAFE_HEIGHT) * 100 };
+
+const MOBILE_BOUNDS: Record<string, Pick<HotspotDef, "cx" | "cy" | "w" | "h">> = {
+  breville: { cx: 807 / 1122 * 100, cy: 503 / 1402 * 100, w: 222 / 1122 * 100, h: 244 / 1402 * 100 },
+  laptop: { cx: 559.5 / 1122 * 100, cy: 779.5 / 1402 * 100, w: 439 / 1122 * 100, h: 341 / 1402 * 100 },
+  dji: { cx: 926 / 1122 * 100, cy: 841 / 1402 * 100, w: 80 / 1122 * 100, h: 204 / 1402 * 100 },
+  guestbook: { cx: 225 / 1122 * 100, cy: 1028 / 1402 * 100, w: 410 / 1122 * 100, h: 188 / 1402 * 100 },
+};
 
 // o mapa (e o MapLibre) só é baixado quando alguém clica na máquina de café.
 const CozyMapModal = dynamic(() => import("@/components/CozyMap/CozyMapModal"), { ssr: false });
@@ -104,6 +145,9 @@ export default function CozyCorner({
   onOpenFolderHandled?: () => void;
 }) {
   const { t } = useLanguage();
+  const mobile = useMobileCafe();
+  const steamPos = mobile ? MOBILE_STEAM_POS : STEAM_POS;
+  const sceneHotspots = mobile ? hotspots.map((def) => ({ ...def, ...MOBILE_BOUNDS[def.id] })) : hotspots;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [desktopOpen, setDesktopOpen] = useState(false);
@@ -160,29 +204,30 @@ export default function CozyCorner({
   return (
     <>
       <RoomScene
+        key={mobile ? "mobile-cafe" : "desktop-cafe"}
         id="cozy-corner"
         ariaLabel={t("A cafeteria", "The café")}
-        sceneW={CAFE_SCENE_WIDTH}
-        sceneH={CAFE_SCENE_HEIGHT}
-        imageSrc="/images/cafe/cafe-scene.webp"
+        sceneW={mobile ? MOBILE_CAFE_WIDTH : CAFE_SCENE_WIDTH}
+        sceneH={mobile ? MOBILE_CAFE_HEIGHT : CAFE_SCENE_HEIGHT}
+        imageSrc={mobile ? "/images/cafe/cafe-scene-mobile.webp" : "/images/cafe/cafe-scene.webp"}
         imageAlt="Mesa de madeira numa cafeteria ao lado da janela: MacBook aberto no centro, café gelado com chantilly, caderno aberto, máquina de café Breville ao fundo, câmera DJI, recibo da cafeteria, fones de ouvido e um abajur aceso."
-        hotspots={hotspots.map((def) => def.id === "guestbook"
+        hotspots={sceneHotspots.map((def) => def.id === "guestbook"
           ? { ...def, teaser: t("vamos criar juntos?", "let’s create together?") }
           : def)}
         onActivate={handleActivate}
         activeId={activeId}
         onHotspotHover={handleHover}
-        background="var(--cream)"
+        background={mobile ? "#9a6745" : "var(--cream)"}
         revealOnScroll={false}
-        layoutOptions={COZY_CORNER_LAYOUT}
+        layoutOptions={mobile ? MOBILE_LAYOUT : COZY_CORNER_LAYOUT}
         showPanArrows
       >
         {/* ——— miniatura do desktop, projetada na tela do laptop (ver
             MiniDesktopScreen.tsx) — só decoração, por baixo do hotspot
             `laptop` de verdade (que continua abrindo o DesktopPOV de tela
             cheia no clique). ——— */}
-        <MiniDesktopScreen corners={LAPTOP_SCREEN_CORNERS} />
-        <div className="cozy-window-leaves" aria-hidden="true">
+        <MiniDesktopScreen corners={mobile ? MOBILE_LAPTOP_SCREEN_CORNERS : LAPTOP_SCREEN_CORNERS} />
+        <div className={`cozy-window-leaves${mobile ? " cozy-window-leaves--mobile" : ""}`} aria-hidden="true">
           <span className="cozy-window-leaf" />
           <span className="cozy-window-leaf" />
           <span className="cozy-window-leaf" />
@@ -194,7 +239,7 @@ export default function CozyCorner({
         <div
           className={`cozy-steam${steamOn ? " is-on" : ""}`}
           aria-hidden="true"
-          style={{ left: `${STEAM_POS.left}%`, top: `${STEAM_POS.top}%` }}
+          style={{ left: `${steamPos.left}%`, top: `${steamPos.top}%` }}
         >
           <span className="cozy-steam__wisp cozy-steam__wisp--1" />
           <span className="cozy-steam__wisp cozy-steam__wisp--2" />

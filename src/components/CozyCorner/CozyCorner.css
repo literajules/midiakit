@@ -116,43 +116,32 @@
 @media (prefers-reduced-motion: reduce) {
   .cozy-window-leaves { display: none; }
 }
+ 
+/* O cenário vertical usa a altura inteira do RoomScene, sem faixas,
+   sem fundos desfocados e sem limitar o tamanho do stage. */
+.cozy-window-leaves--mobile {
+  clip-path: polygon(0 0, 24% 18%, 24% 44%, 15% 52%, 0 55%);
+}
 
-/* Mobile portrait: use a shorter panoramic window instead of scaling the
-   wide café photo to the entire screen height. RoomScene measures this
-   stage, so the photo, laptop overlay and percentage-based hotspots still
-   share exactly the same frame and horizontal pan. The bedroom is untouched. */
-@media (max-width: 767px) and (min-height: 480px) and (orientation: portrait) {
-  #cozy-corner.room-scene {
-    --cozy-mobile-scene-height: min(96vw, calc(100vh - 285px));
-    --cozy-mobile-scene-height: min(96vw, calc(100svh - 285px));
-    background: radial-gradient(ellipse at 50% 42%, #f7eedf, #e7d5ba);
-  }
-
-  #cozy-corner .room-scene__stage {
-    inset: auto 0;
-    top: max(56px, calc((100% - 160px - var(--cozy-mobile-scene-height)) / 2));
-    height: var(--cozy-mobile-scene-height);
-  }
-
-  #cozy-corner .room-scene__camera {
-    box-shadow: 0 8px 28px rgba(65, 35, 19, .15);
-  }
-
+@media (max-width: 767px) and (orientation: portrait) {
   #cozy-corner .room-scene__pan-arrow {
-    top: calc(100% + 8px);
+    top: 49%;
     bottom: auto;
-    translate: none;
+    translate: 0 -50%;
   }
 
   #cozy-corner .room-scene__hint {
-    top: calc(100% + 21px);
+    top: calc(68px + env(safe-area-inset-top, 0px));
     bottom: auto;
-    color: var(--burgundy);
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(28, 20, 13, .64);
+    color: var(--off-white);
     letter-spacing: .06em;
     text-shadow: none;
   }
 
-  /* Keep the return button out of the panorama and its touch targets. */
+  /* Controle de retorno acima dos objetos interativos. */
   #cozy-corner + .back-arrow {
     top: max(12px, calc(env(safe-area-inset-top, 0px) + 8px));
     translate: none;
