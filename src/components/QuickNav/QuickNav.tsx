@@ -73,44 +73,39 @@ const OFFERS: Record<OfferType, Offer[]> = {
 
 function AppGlyph({ id }: { id: IconId }) {
   return (
-    <svg viewBox="0 0 48 48" width="48" height="48" fill="none" aria-hidden="true">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {id === "stats" && <>
-        <rect x="8" y="8" width="32" height="32" rx="7" fill="#fff" opacity=".94"/>
-        <path d="M14 32h20" stroke="#a99a81" strokeWidth="1.6" strokeLinecap="round"/>
-        <rect x="15" y="23" width="4.5" height="8" rx="1.5" fill="#c69b68"/>
-        <rect x="22" y="17" width="4.5" height="14" rx="1.5" fill="#a66a4c"/>
-        <rect x="29" y="12" width="4.5" height="19" rx="1.5" fill="#733b32"/>
+        <path d="M6 5.5v21h21"/>
+        <path d="M10 21l5-6 5 2.5 6-9"/>
+        <circle cx="10" cy="21" r="1.15" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="15" r="1.15" fill="currentColor" stroke="none"/>
+        <circle cx="20" cy="17.5" r="1.15" fill="currentColor" stroke="none"/>
+        <circle cx="26" cy="8.5" r="1.15" fill="currentColor" stroke="none"/>
       </>}
       {id === "audience" && <>
-        <circle cx="24" cy="17" r="6.5" fill="#fff" opacity=".97"/>
-        <circle cx="12" cy="20" r="4.5" fill="#fff" opacity=".67"/>
-        <circle cx="36" cy="20" r="4.5" fill="#fff" opacity=".67"/>
-        <path d="M7 34c0-6 3-9 8-9m26 9c0-6-3-9-8-9" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" opacity=".67"/>
-        <path d="M15 35v-2a9 9 0 0 1 18 0v2" stroke="#fff" strokeWidth="6" strokeLinecap="round"/>
+        <circle cx="13" cy="11" r="4"/>
+        <path d="M4.5 25v-2a8.5 8.5 0 0 1 17 0v2Z"/>
+        <path d="M20 7.5a3.8 3.8 0 0 1 0 7.5m3.5 3c2.7 1 4 3 4 6v1H25"/>
       </>}
       {id === "portfolio" && <>
-        <path d="M8 15a4 4 0 0 1 4-4h9l4 4h11a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" fill="#ffdfda"/>
-        <rect x="8" y="19" width="32" height="20" rx="4" fill="#fff2eb"/>
-        <rect x="18" y="23" width="12" height="11" rx="2" fill="#b86c78"/>
-        <path d="m23 26 4 2.5-4 2.5Z" fill="#fff"/>
+        <rect x="5" y="7" width="22" height="18" rx="2"/>
+        <path d="M5 12h22M5 20h22M10 7v5m6-5v5m6-5v5M10 20v5m6-5v5m6-5v5"/>
+        <path d="m14 14 5 2-5 2Z" fill="currentColor" stroke="none"/>
       </>}
       {id === "brands" && <>
-        <rect x="9" y="10" width="13" height="13" rx="3.5" fill="#fff" opacity=".96"/>
-        <rect x="26" y="10" width="13" height="13" rx="3.5" fill="#fff" opacity=".72"/>
-        <rect x="9" y="27" width="13" height="13" rx="3.5" fill="#fff" opacity=".72"/>
-        <rect x="26" y="27" width="13" height="13" rx="3.5" fill="#fff" opacity=".96"/>
-        <path d="m29 33 3.5 3.5 4.5-5" stroke="#82776b" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+        <path d="M7 14.5 15.5 6h9.3l1.7 1.7V17L18 25.5a2 2 0 0 1-2.8 0L7 17.3a2 2 0 0 1 0-2.8Z"/>
+        <circle cx="21.5" cy="10.5" r="1.8"/>
+        <path d="M11 17.3l5.5 5.4"/>
       </>}
       {id === "formats" && <>
-        <rect x="10" y="7" width="28" height="34" rx="5" fill="#fff9ec"/>
-        <path d="M10 14h28" stroke="#d4a85e" strokeWidth="5"/>
-        <path d="m16 23 2 2 4-5m-6 10 2 2 4-5" stroke="#936a46" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M25 23h7m-7 7h7" stroke="#c3a482" strokeWidth="1.6" strokeLinecap="round"/>
+        <path d="M10 5h11l5 5v17H10a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/>
+        <path d="M21 5v6h5M12.5 16h9m-9 4h9m-9 4h6"/>
+        <path d="M5 9v16a5 5 0 0 0 5 5" opacity=".6"/>
       </>}
       {id === "contact" && <>
-        <rect x="8" y="13" width="32" height="23" rx="5" fill="#fff7ec"/>
-        <path d="m9 16 15 12 15-12M9 34l11-10m19 10L28 24" stroke="#a04b52" strokeWidth="1.5" strokeLinejoin="round"/>
-        <path d="M24 28c-6-4-5-8-2-8 1.1 0 1.8.7 2 1.4.2-.7.9-1.4 2-1.4 3 0 4 4-2 8Z" fill="#a04b52"/>
+        <rect x="4.5" y="8" width="23" height="16" rx="2"/>
+        <path d="m5 10 11 8 11-8M5 23l8-7m14 7-8-7"/>
+        <path d="M16 14c-4-2.6-4-5.2-2.3-5.2 1.1 0 1.8.6 2.3 1.4.5-.8 1.2-1.4 2.3-1.4 1.7 0 1.7 2.6-2.3 5.2Z" fill="currentColor" stroke="none"/>
       </>}
     </svg>
   );
