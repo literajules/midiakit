@@ -190,6 +190,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           <button type="button" onClick={() => setContact(true)}>{t("Enviar proposta", "Send an inquiry")} ↗</button>
         </footer>
         <div className="editorial-kit__footnote"><a href="#kit-start">{t("Voltar ao topo", "Back to top")} ↑</a><button type="button" onClick={onRoom}>{t("The Cozy Room · experiência interativa", "The Cozy Room · interactive experience")} ↗</button></div>
+        <p className="editorial-kit__location-note">{t("Atualmente em São Paulo, Brasil, trabalhando com marcas do mundo todo.", "Currently based in São Paulo, Brazil, working with brands worldwide.")}</p>
       </div>
 
       {selected && (
