@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/Language";
-import { audienceFields, instagramFormatFields, instagramTotals } from "@/components/mediaKitData";
+import { audienceFields, instagramTotals } from "@/components/mediaKitData";
 import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/DesktopPOV/projects";
 import type { OfferType } from "@/components/QuickNav/QuickNav";
 import FichaModal from "@/components/Quarto/FichaModal";
@@ -10,6 +10,12 @@ import SceneModal from "@/components/SceneModal/SceneModal";
 import "./QuickAccess.css";
 
 const projects = visibleProjects.filter((project) => Boolean(project.brand));
+// Both O.U.i Paris deliverables are separate gallery entries; the case still opens both.
+const galleryItems = projects.flatMap((project) =>
+  project.id === "oui-paris" && (project.deliveries?.length ?? 0) > 1
+    ? project.deliveries!.map((_, deliveryIndex) => ({ project, deliveryIndex }))
+    : [{ project, deliveryIndex: 0 }]
+);
 const navigation = [
   ["portfolio", "Trabalhos", "Work"],
   ["metrics", "Resultados", "Results"],
@@ -39,14 +45,15 @@ const COLLAB_FORMATS: Record<OfferType, [string, string][]> = {
   ],
 };
 
-function CampaignCard({ project, onSelect, t }: {
+function CampaignCard({ project, deliveryIndex, onSelect, t }: {
   project: ProjectCase;
+  deliveryIndex: number;
   onSelect: () => void;
   t: (pt: string, en: string) => string;
 }) {
   const player = useRef<HTMLVideoElement>(null);
-  const frame = project.deliveries?.[0]?.videoUrl ?? project.videoUrl;
-  const fallback = project.deliveries?.[0]?.posterUrl ?? project.imageUrl;
+  const frame = project.deliveries?.[deliveryIndex]?.videoUrl ?? project.videoUrl;
+  const fallback = project.deliveries?.[deliveryIndex]?.posterUrl ?? project.imageUrl;
   const [near, setNear] = useState(false);
   const [firstFrame, setFirstFrame] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -108,7 +115,7 @@ function CampaignCard({ project, onSelect, t }: {
       </span>
       <span className="editorial-kit__project-caption">
         <strong>{project.brand}</strong>
-        <span>{project.format ?? t("Campanha", "Campaign")} <span aria-hidden="true">·</span> {t("Ver case", "View case")}</span>
+        <span>{project.id === "oui-paris" ? "TikTok · 0" + (deliveryIndex + 1) : (project.format ?? t("Campanha", "Campaign"))} <span aria-hidden="true">·</span> {t("Ver case", "View case")}</span>
       </span>
     </button>
   );
@@ -127,16 +134,17 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const { t, language, setLanguage } = useLanguage();
   const [selected, setSelected] = useState<ProjectCase | null>(null);
   const [contact, setContact] = useState(false);
-  const [showAll, setShowAll] = useState(false);
   const [offerType, setOfferType] = useState<OfferType>("influ");
   const [brandPaused, setBrandPaused] = useState(false);
+  const portfolioSectionRef = useRef<HTMLElement>(null);
+  const portfolioStageRef = useRef<HTMLDivElement>(null);
+  const portfolioViewportRef = useRef<HTMLDivElement>(null);
+  const portfolioTrackRef = useRef<HTMLDivElement>(null);
+  const portfolioProgressRef = useRef<HTMLSpanElement>(null);
   const { followers, views, viewers } = instagramTotals(t);
-  const formats = instagramFormatFields(t);
-  const maxFormatViews = Math.max(...formats.map((format) => format.views));
   const audience = audienceFields(t);
   const deliveries = selected?.deliveries ?? (selected?.videoUrl
     ? [{ title: selected.brand ?? "Video", videoUrl: selected.videoUrl, posterUrl: undefined }] : []);
-  const displayed = showAll ? projects : projects.slice(0, 6);
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".editorial-kit [data-reveal], .editorial-kit [data-reveal-item]"));
@@ -154,7 +162,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
     }, { threshold: 0.08, rootMargin: "0px 0px -20px 0px" });
     nodes.forEach((node) => { if (!node.classList.contains("is-visible")) observer.observe(node); });
     return () => observer.disconnect();
-  }, [showAll, offerType]);
+  }, [offerType]);
 
 
   return (
