@@ -45,10 +45,11 @@ const COLLAB_FORMATS: Record<OfferType, [string, string][]> = {
   ],
 };
 
-function CampaignCard({ project, deliveryIndex, onSelect, t }: {
+function CampaignCard({ project, deliveryIndex, onSelect, onKeyboardFocus, t }: {
   project: ProjectCase;
   deliveryIndex: number;
   onSelect: () => void;
+  onKeyboardFocus: () => void;
   t: (pt: string, en: string) => string;
 }) {
   const player = useRef<HTMLVideoElement>(null);
@@ -90,7 +91,7 @@ function CampaignCard({ project, deliveryIndex, onSelect, t }: {
 
   return (
     <button type="button" data-reveal-item className="editorial-kit__project"
-      onClick={onSelect} onMouseEnter={() => { setHovered(true); play(); }} onMouseLeave={() => { setHovered(false); reset(); }} onFocus={() => { setHovered(true); play(); }} onBlur={() => { setHovered(false); reset(); }}
+      onClick={onSelect} onMouseEnter={() => { setHovered(true); play(); }} onMouseLeave={() => { setHovered(false); reset(); }} onFocus={(event) => { setHovered(true); play(); if (event.currentTarget.matches(":focus-visible")) onKeyboardFocus(); }} onBlur={() => { setHovered(false); reset(); }}
       aria-label={t("Ver campanha: ", "View campaign: ") + project.brand}>
       <span className="editorial-kit__project-cover">
         {fallback && (
@@ -133,6 +134,7 @@ function BrandLogo({ project }: { project: ProjectCase }) {
 export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const { t, language, setLanguage } = useLanguage();
   const [selected, setSelected] = useState<ProjectCase | null>(null);
+  const [selectedDeliveryIndex, setSelectedDeliveryIndex] = useState(0);
   const [contact, setContact] = useState(false);
   const [offerType, setOfferType] = useState<OfferType>("influ");
   const [brandPaused, setBrandPaused] = useState(false);
@@ -143,8 +145,32 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const portfolioProgressRef = useRef<HTMLSpanElement>(null);
   const { followers, views, viewers } = instagramTotals(t);
   const audience = audienceFields(t);
-  const deliveries = selected?.deliveries ?? (selected?.videoUrl
+  const baseDeliveries = selected?.deliveries ?? (selected?.videoUrl
     ? [{ title: selected.brand ?? "Video", videoUrl: selected.videoUrl, posterUrl: undefined }] : []);
+  const deliveries = selectedDeliveryIndex > 0 && selected?.deliveries?.[selectedDeliveryIndex]
+    ? [selected.deliveries[selectedDeliveryIndex], ...selected.deliveries.filter((_, i) => i !== selectedDeliveryIndex)]
+    : baseDeliveries;
+  const openCase = (project: ProjectCase, deliveryIndex = 0) => {
+    setSelectedDeliveryIndex(deliveryIndex);
+    setSelected(project);
+  };
+  const bringFocusIntoView = (index: number) => {
+    const section = portfolioSectionRef.current;
+    const stage = portfolioStageRef.current;
+    const viewport = portfolioViewportRef.current;
+    const track = portfolioTrackRef.current;
+    if (!section || !stage || !viewport || !track || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = Array.from(track.children) as HTMLElement[];
+    const card = cards[index], first = cards[0];
+    if (!card || !first) return;
+    const travel = Math.max(1, track.scrollWidth - viewport.clientWidth);
+    const localX = Math.max(0, card.offsetLeft - first.offsetLeft - (viewport.clientWidth - card.clientWidth) * .5);
+    const progress = Math.min(1, localX / travel);
+    const stickyTop = parseFloat(section.style.getPropertyValue("--portfolio-sticky-top")) || 0;
+    const sectionY = section.getBoundingClientRect().top + window.scrollY;
+    const scrollRange = section.offsetHeight - stage.offsetHeight;
+    window.scrollTo({ top: sectionY - stickyTop + scrollRange * progress, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(".editorial-kit [data-reveal], .editorial-kit [data-reveal-item]"));
@@ -271,10 +297,11 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
             </div>
             <div className="editorial-kit__portfolio-viewport" ref={portfolioViewportRef}>
               <div className="editorial-kit__work-grid" ref={portfolioTrackRef}>
-                {galleryItems.map(({ project, deliveryIndex }) => (
+                {galleryItems.map(({ project, deliveryIndex }, index) => (
                   <CampaignCard key={project.id + "-" + deliveryIndex}
                     project={project} deliveryIndex={deliveryIndex} t={t}
-                    onSelect={() => setSelected(project)} />
+                    onKeyboardFocus={() => bringFocusIntoView(index)}
+                    onSelect={() => openCase(project, deliveryIndex)} />
                 ))}
               </div>
             </div>
@@ -357,7 +384,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
               <div className="editorial-kit__brands-group">
                 {projects.map((project) => (
                   <button className="editorial-kit__brand" type="button" key={project.id}
-                    onClick={() => setSelected(project)} aria-label={t("Ver campanha: ", "View campaign: ") + project.brand}>
+                    onClick={() => openCase(project)} aria-label={t("Ver campanha: ", "View campaign: ") + project.brand}>
                     <BrandLogo project={project} />
                   </button>
                 ))}
