@@ -164,6 +164,67 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
     return () => observer.disconnect();
   }, [offerType]);
 
+  // A vertical scroll advances the sticky horizontal chapter; after the last
+  // case, the normal document scroll continues. Never hijack wheel events.
+  useEffect(() => {
+    const section = portfolioSectionRef.current;
+    const stage = portfolioStageRef.current;
+    const viewport = portfolioViewportRef.current;
+    const track = portfolioTrackRef.current;
+    const progressBar = portfolioProgressRef.current;
+    if (!section || !stage || !viewport || !track || !progressBar) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let travel = 0;
+    let rafId = 0;
+    let disposed = false;
+
+    const update = () => {
+      rafId = 0;
+      if (reducedMotion.matches) return;
+      const top = parseFloat(section.style.getPropertyValue("--portfolio-sticky-top")) || 0;
+      const distance = Math.max(1, section.offsetHeight - stage.offsetHeight);
+      const progress = Math.min(1, Math.max(0, (top - section.getBoundingClientRect().top) / distance));
+      track.style.transform = "translate3d(" + (-progress * travel).toFixed(2) + "px, 0, 0)";
+      progressBar.style.transform = "scaleX(" + progress.toFixed(4) + ")";
+    };
+    const updateOnFrame = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(update);
+    };
+    const measure = () => {
+      if (disposed) return;
+      const header = document.querySelector<HTMLElement>(".editorial-kit__header");
+      const top = Math.ceil(header?.getBoundingClientRect().height ?? 75) + 4;
+      section.style.setProperty("--portfolio-sticky-top", top + "px");
+      if (reducedMotion.matches) {
+        section.style.removeProperty("height");
+        track.style.removeProperty("transform");
+        progressBar.style.removeProperty("transform");
+        return;
+      }
+      travel = Math.max(0, track.scrollWidth - viewport.clientWidth);
+      const extra = Math.max(48, Math.round(window.innerHeight * .12));
+      section.style.height = Math.ceil(stage.getBoundingClientRect().height + travel + extra) + "px";
+      updateOnFrame();
+    };
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(stage);
+    resizeObserver.observe(viewport);
+    resizeObserver.observe(track);
+    window.addEventListener("scroll", updateOnFrame, { passive: true });
+    window.addEventListener("resize", measure);
+    reducedMotion.addEventListener("change", measure);
+    void document.fonts.ready.then(measure);
+    measure();
+    return () => {
+      disposed = true;
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", updateOnFrame);
+      window.removeEventListener("resize", measure);
+      reducedMotion.removeEventListener("change", measure);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
     <div id="kit-start" className="editorial-kit">
@@ -199,22 +260,30 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           <span className="editorial-kit__hero-line" aria-hidden="true" />
         </section>
 
-        <section id="portfolio" className="editorial-kit__section editorial-kit__portfolio" data-reveal>
-          <div className="editorial-kit__section-head">
-            <div>
-              <p className="editorial-kit__kicker">01 / {t("Trabalhos selecionados", "Selected work")}</p>
-              <h2>the <em>jules edit.</em></h2>
+        <section id="portfolio" ref={portfolioSectionRef} className="editorial-kit__section editorial-kit__portfolio" data-reveal>
+          <div className="editorial-kit__portfolio-stage" ref={portfolioStageRef}>
+            <div className="editorial-kit__section-head editorial-kit__portfolio-heading">
+              <div>
+                <p className="editorial-kit__kicker">01 / {t("Trabalhos selecionados", "Selected work")}</p>
+                <h2>the <em>jules edit.</em></h2>
+              </div>
+              <span className="editorial-kit__section-aside">{t("um pouco da minha criação, do meu olhar.", "a little of what I create, through my lens.")}</span>
             </div>
-            <span className="editorial-kit__section-aside">{t("um pouco da minha criação, do meu olhar.", "a little of what I create, through my lens.")}</span>
+            <div className="editorial-kit__portfolio-viewport" ref={portfolioViewportRef}>
+              <div className="editorial-kit__work-grid" ref={portfolioTrackRef}>
+                {galleryItems.map(({ project, deliveryIndex }) => (
+                  <CampaignCard key={project.id + "-" + deliveryIndex}
+                    project={project} deliveryIndex={deliveryIndex} t={t}
+                    onSelect={() => setSelected(project)} />
+                ))}
+              </div>
+            </div>
+            <div className="editorial-kit__portfolio-bottom" aria-hidden="true">
+              <span>01</span>
+              <div className="editorial-kit__portfolio-progress"><span ref={portfolioProgressRef} /></div>
+              <span>{String(galleryItems.length).padStart(2, "0")}</span>
+            </div>
           </div>
-          <div className="editorial-kit__work-grid">
-            {displayed.map((project) => <CampaignCard key={project.id} project={project} t={t} onSelect={() => setSelected(project)} />)}
-          </div>
-          {projects.length > 6 && (
-            <button className="editorial-kit__more" type="button" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-              {showAll ? t("Ver menos projetos", "See fewer projects") : t("Explorar todos os projetos", "Explore all projects")} <span aria-hidden="true">{showAll ? "−" : "+"}</span>
-            </button>
-          )}
         </section>
 
         <section id="metrics" className="editorial-kit__section editorial-kit__results" data-reveal>
@@ -225,34 +294,18 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
             </div>
             <a className="editorial-kit__section-aside editorial-kit__inline-link" href="https://www.instagram.com/literajules/" target="_blank" rel="noreferrer">@literajules ↗</a>
           </div>
-          <div className="editorial-kit__results-layout">
-            <div className="editorial-kit__result-headlines">
-              <div className="editorial-kit__hero-stat">
-                <strong>{followers.value}</strong>
-                <span>{followers.label}</span>
-              </div>
-              <div className="editorial-kit__hero-stat">
-                <strong>{views.value}</strong>
-                <span>{views.label}</span>
-                <small>{views.description}</small>
-              </div>
+          <div className="editorial-kit__results-three">
+            <div className="editorial-kit__hero-stat">
+              <strong>{followers.value}</strong>
+              <span>{followers.label}</span>
             </div>
-            <div className="editorial-kit__performance">
-              <h3>{t("Performance por formato", "Performance by format")}</h3>
-              <p>{t("Visualizações por publicação", "Views per post")}</p>
-              {formats.map((format) => (
-                <div className="editorial-kit__performance-row" key={format.label}>
-                  <div><span>{format.label}</span><strong>{format.value}</strong></div>
-                  <div className="editorial-kit__performance-track" aria-hidden="true">
-                    <i style={{ width: (format.views / maxFormatViews) * 100 + "%" }} />
-                  </div>
-                  <small>{format.description}</small>
-                </div>
-              ))}
-              <div className="editorial-kit__unique-reach">
-                <span>{viewers.label}</span><strong>{viewers.value}</strong>
-                <small>{viewers.description}</small>
-              </div>
+            <div className="editorial-kit__hero-stat">
+              <strong>{views.value}</strong>
+              <span>{t("visualizações nos últimos 30 dias", "views in the last 30 days")}</span>
+            </div>
+            <div className="editorial-kit__hero-stat">
+              <strong>{viewers.value}</strong>
+              <span>{t("visualizadores nos últimos 30 dias", "unique viewers in the last 30 days")}</span>
             </div>
           </div>
         </section>
