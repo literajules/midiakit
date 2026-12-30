@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/Language";
-import { statsFields, audienceFields } from "@/components/mediaKitData";
+import { audienceFields, instagramFormatFields, instagramTotals } from "@/components/mediaKitData";
 import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/DesktopPOV/projects";
 import { OFFERS, type OfferType } from "@/components/QuickNav/QuickNav";
 import FichaModal from "@/components/Quarto/FichaModal";
@@ -125,7 +125,9 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const [activeIdea, setActiveIdea] = useState<(typeof CONTENT_IDEAS)[number]["id"]>("launch");
   const [brandPaused, setBrandPaused] = useState(false);
   const idea = CONTENT_IDEAS.find((item) => item.id === activeIdea) ?? CONTENT_IDEAS[0];
-  const metrics = statsFields(t);
+  const { followers, views, viewers } = instagramTotals(t);
+  const formats = instagramFormatFields(t);
+  const maxFormatViews = Math.max(...formats.map((format) => format.views));
   const audience = audienceFields(t);
   const deliveries = selected?.deliveries ?? (selected?.videoUrl
     ? [{ title: selected.brand ?? "Video", videoUrl: selected.videoUrl, posterUrl: undefined }] : []);
@@ -218,29 +220,31 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           </div>
           <div className="editorial-kit__results-layout">
             <div className="editorial-kit__result-headlines">
-              {[0, 4].map((index) => (
-                <div className="editorial-kit__hero-stat" key={index}>
-                  <strong>{metrics[index].value}</strong>
-                  <span>{metrics[index].label}</span>
-                  {metrics[index].description && <small>{metrics[index].description}</small>}
-                </div>
-              ))}
+              <div className="editorial-kit__hero-stat">
+                <strong>{followers.value}</strong>
+                <span>{followers.label}</span>
+              </div>
+              <div className="editorial-kit__hero-stat">
+                <strong>{views.value}</strong>
+                <span>{views.label}</span>
+                <small>{views.description}</small>
+              </div>
             </div>
             <div className="editorial-kit__performance">
               <h3>{t("Performance por formato", "Performance by format")}</h3>
-              <p>{t("Visualizações médias por publicação", "Average views by content format")}</p>
-              {[2, 1, 3].map((index) => {
-                const width = index === 2 ? 100 : index === 1 ? 76 : 21.4;
-                return <div className="editorial-kit__performance-row" key={index}>
-                  <div><span>{metrics[index].label}</span><strong>{metrics[index].value}</strong></div>
-                  <div className="editorial-kit__performance-track" role="img" aria-label={metrics[index].label + ": " + metrics[index].value}>
-                    <i style={{ width: width + "%" }} />
+              <p>{t("Visualizações por publicação", "Views per post")}</p>
+              {formats.map((format) => (
+                <div className="editorial-kit__performance-row" key={format.label}>
+                  <div><span>{format.label}</span><strong>{format.value}</strong></div>
+                  <div className="editorial-kit__performance-track" aria-hidden="true">
+                    <i style={{ width: (format.views / maxFormatViews) * 100 + "%" }} />
                   </div>
-                </div>;
-              })}
+                  <small>{format.description}</small>
+                </div>
+              ))}
               <div className="editorial-kit__unique-reach">
-                <span>{metrics[5].label}</span><strong>{metrics[5].value}</strong>
-                {metrics[5].description && <small>{metrics[5].description}</small>}
+                <span>{viewers.label}</span><strong>{viewers.value}</strong>
+                <small>{viewers.description}</small>
               </div>
             </div>
           </div>
