@@ -30,7 +30,7 @@ function CampaignCard({ project, index, onSelect, t }: {
     if (video) { video.pause(); try { video.currentTime = 0; } catch {} }
     setPlaying(false);
   };
-  return <button type="button" data-reveal-item className={"editorial-kit__project editorial-kit__project--" + (index % 6)}
+  return <button type="button" data-reveal-item className={"editorial-kit__project editorial-kit__project--" + (index % 6) + (index === 0 ? " editorial-kit__project--featured" : "")}
     onClick={onSelect}
     onMouseEnter={start}
     onMouseLeave={stop}
@@ -111,9 +111,29 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
             </div>
           </div>
           <figure className="editorial-kit__portrait">
+            <span className="editorial-kit__portrait-paper" aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/desktop/about/about-selfie.webp" alt="Júlia Guyer" fetchPriority="high" />
+            <img src="https://jules-studio.floot.app/_cdn/static/20b60dba-e77c-40b3-b768-95356382ea04-jules-hero-portrait.webp" alt="Retrato de Júlia Guyer" fetchPriority="high" />
           </figure>
+        </section>
+
+        <section id="portfolio" className="editorial-kit__section editorial-kit__section--portfolio" data-reveal>
+          <div className="editorial-kit__portfolio-heading">
+            <span className="editorial-kit__lace-accent" aria-hidden="true" />
+            <h2><span>the</span> <em>jules edit.</em></h2>
+            <span className="editorial-kit__glitch-mark" aria-hidden="true">
+              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--base" />
+              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--fragment" />
+            </span>
+          </div>
+          <div className="editorial-kit__work-grid">
+            {(showAll ? projects : projects.slice(0, 6)).map((project, index) => (
+              <CampaignCard key={project.id} project={project} index={index} t={t} onSelect={() => setSelected(project)} />
+            ))}
+          </div>
+          {projects.length > 6 && <button type="button" className="editorial-kit__more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
+            {showAll ? t("Mostrar menos", "Show less") : t("Ver todas as campanhas", "View all campaigns")} <span aria-hidden="true">{showAll ? "−" : "+"}</span>
+          </button>}
         </section>
 
         <section id="metrics" className="editorial-kit__section editorial-kit__section--metrics" data-reveal>
@@ -139,25 +159,8 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           </div>
         </section>
 
-        <section id="portfolio" className="editorial-kit__section editorial-kit__section--portfolio" data-reveal>
-          <div className="editorial-kit__portfolio-heading">
-            <h2><span>the</span> <em>jules edit.</em></h2>
-            <span className="editorial-kit__glitch-mark" aria-hidden="true">
-              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--base" />
-              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--fragment" />
-            </span>
-          </div>
-          <div className="editorial-kit__work-grid">
-            {(showAll ? projects : projects.slice(0, 6)).map((project, index) => (
-              <CampaignCard key={project.id} project={project} index={index} t={t} onSelect={() => setSelected(project)} />
-            ))}
-          </div>
-          {projects.length > 6 && <button type="button" className="editorial-kit__more" aria-expanded={showAll} onClick={() => setShowAll(!showAll)}>
-            {showAll ? t("Mostrar menos", "Show less") : t("Ver todas as campanhas", "View all campaigns")} <span aria-hidden="true">{showAll ? "−" : "+"}</span>
-          </button>}
-        </section>
-
         <section id="brands" className="editorial-kit__section editorial-kit__section--brands" data-reveal>
+          <span className="editorial-kit__botanical-accent" aria-hidden="true" />
           <div className="editorial-kit__section-head"><h2>{t("algumas histórias", "some stories")} <em>{t("compartilhadas.", "shared.")}</em></h2></div>
           <div className="editorial-kit__brands">
             {projects.map((project) => <button type="button" className="editorial-kit__brand" key={project.id} aria-label={t("Ver campanha: ", "View campaign: ") + project.brand} onClick={() => setSelected(project)}>
