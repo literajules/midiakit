@@ -353,3 +353,29 @@
 @media (prefers-reduced-motion: reduce) {
   .ficha-confirmation, .ficha-confirmation .ficha-modal__title, .ficha-confirmation__ziggy { animation: none; }
 }
+
+/* Digital Willow: printed botanical engraving beneath the collaboration email. */
+.ficha-modal__intro { display:flex; flex-direction:column; align-items:flex-start; }
+.ficha-modal__willow {
+  position:relative;align-self:center;flex:0 0 auto;width:205px;height:270px;
+  margin:30px auto 0;pointer-events:none;isolation:isolate;opacity:.87;
+}
+.ficha-modal__willow-image,.ficha-modal__willow-image img,.ficha-modal__willow-fragment {
+  display:block;position:absolute;inset:0;width:100%;height:100%;
+}
+.ficha-modal__willow-image img { object-fit:contain; }
+.ficha-modal__willow-fragment {
+  background:url("https://jules-studio.floot.app/_cdn/static/f9d53186-6430-4b31-a713-3a83efb2b8e9-willow-digital-loop.gif") center/contain no-repeat;
+  animation:ficha-willow-glitch 7s steps(1,end) infinite;opacity:0;
+}
+@keyframes ficha-willow-glitch {
+  0%,38%,42%,88%,92%,100%{opacity:0;transform:translateX(0);clip-path:inset(0)}
+  39%{opacity:.83;transform:translateX(7px);clip-path:inset(22% 0 57% 0)}
+  40%{opacity:.9;transform:translateX(-5px);clip-path:inset(58% 0 29% 0)}
+  89%{opacity:.9;transform:translateX(-7px);clip-path:inset(44% 0 38% 0)}
+  90%{opacity:.7;transform:translateX(5px);clip-path:inset(74% 0 15% 0)}
+}
+@media(max-width:680px){
+  .ficha-modal__willow {width:95px;height:125px;margin:12px auto 4px;}
+}
+@media(prefers-reduced-motion:reduce){.ficha-modal__willow-fragment{display:none;animation:none}}
