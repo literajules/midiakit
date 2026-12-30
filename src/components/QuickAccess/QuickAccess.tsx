@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/Language";
 import { audienceFields, instagramFormatFields, instagramTotals } from "@/components/mediaKitData";
 import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/DesktopPOV/projects";
-import { OFFERS, type OfferType } from "@/components/QuickNav/QuickNav";
+import type { OfferType } from "@/components/QuickNav/QuickNav";
 import FichaModal from "@/components/Quarto/FichaModal";
 import SceneModal from "@/components/SceneModal/SceneModal";
 import "./QuickAccess.css";
@@ -20,20 +20,24 @@ const navigation = [
 ] as const;
 
 const AUDIENCE_PCT = [97.2, 73.6, 42, 95.6];
-const CONTENT_IDEAS = [
-  { id: "launch", pt: "Lançar um produto", en: "Launch a product",
-    descriptionPt: "Unboxing, demonstração e uma narrativa que apresenta o produto no dia a dia.",
-    descriptionEn: "Unboxing, product demo and a story that brings the product into everyday life." },
-  { id: "routine", pt: "Entrar na rotina", en: "Become part of a routine",
-    descriptionPt: "Um ritual real, um vlog ou um momento cozy com integração natural da marca.",
-    descriptionEn: "A real ritual, a vlog or a cozy moment with natural brand integration." },
-  { id: "creative", pt: "Criar para anúncios", en: "Create ad content",
-    descriptionPt: "Vídeos UGC com diferentes aberturas, demonstrações e chamadas para ação.",
-    descriptionEn: "UGC videos with different hooks, demonstrations and calls to action." },
-  { id: "lasting", pt: "Construir presença", en: "Build a presence",
-    descriptionPt: "Uma série de conteúdos conectados para acompanhar a marca ao longo do tempo.",
-    descriptionEn: "A connected content series to support the brand over time." },
-] as const;
+const COLLAB_FORMATS: Record<OfferType, [string, string][]> = {
+  influ: [
+    ["Reels & TikTok", "Reels & TikTok"],
+    ["Stories e carrosséis", "Stories & carousels"],
+    ["Conteúdo recorrente", "Ongoing content"],
+    ["Embaixadoria de marca", "Brand ambassadorship"],
+    ["Eventos, viagens e ativações", "Events, travel & activations"],
+    ["Narrativas integradas", "Integrated storytelling"],
+  ],
+  ugc: [
+    ["Vídeos UGC", "UGC videos"],
+    ["Unboxing, review e demonstração", "Unboxing, reviews & demos"],
+    ["Criativos para anúncios", "Paid-media creatives"],
+    ["Roteiros e variações de hooks", "Scripts & hook variations"],
+    ["Fotografia e B-roll", "Photography & B-roll"],
+    ["Conteúdo recorrente para marcas", "Ongoing brand content"],
+  ],
+};
 
 function CampaignCard({ project, onSelect, t }: {
   project: ProjectCase;
@@ -121,10 +125,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const [contact, setContact] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [offerType, setOfferType] = useState<OfferType>("influ");
-  const [activeOffer, setActiveOffer] = useState(0);
-  const [activeIdea, setActiveIdea] = useState<(typeof CONTENT_IDEAS)[number]["id"]>("launch");
   const [brandPaused, setBrandPaused] = useState(false);
-  const idea = CONTENT_IDEAS.find((item) => item.id === activeIdea) ?? CONTENT_IDEAS[0];
   const { followers, views, viewers } = instagramTotals(t);
   const formats = instagramFormatFields(t);
   const maxFormatViews = Math.max(...formats.map((format) => format.views));
@@ -151,10 +152,6 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
     return () => observer.disconnect();
   }, [showAll, offerType]);
 
-  const chooseOfferType = (value: OfferType) => {
-    setOfferType(value);
-    setActiveOffer(0);
-  };
 
   return (
     <div id="kit-start" className="editorial-kit">
@@ -176,18 +173,16 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         <section className="editorial-kit__hero" aria-labelledby="kit-title">
           <div className="editorial-kit__intro">
             <p className="editorial-kit__eyebrow">{t("CRIADORA DE CONTEÚDO · DIREÇÃO CRIATIVA", "CONTENT CREATOR · CREATIVE DIRECTION")}</p>
-            <h1 id="kit-title">the art of <em>everyday living.</em></h1>
+            <h1 id="kit-title">{t("portfólio", "creative")} <em>{t("& mídia kit.", "portfolio.")}</em></h1>
             <p className="editorial-kit__intro-text">{t("Conteúdos com personalidade, direção criativa e histórias que aproximam marcas de pessoas.", "Personality-led content, creative direction and stories that bring brands closer to people.")}</p>
             <div className="editorial-kit__hero-actions">
               <a className="editorial-kit__primary-action" href="#portfolio">{t("Explorar trabalhos", "Explore work")} <span aria-hidden="true">↘</span></a>
               <button type="button" onClick={() => setContact(true)}>{t("Vamos conversar", "Let's talk")} ↗</button>
             </div>
-            <p className="editorial-kit__hero-caption">São Paulo · {t("disponível para projetos internacionais", "available worldwide")}</p>
           </div>
           <figure className="editorial-kit__portrait">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/editorial/jules-hero-portrait.webp" alt={t("Retrato de Júlia", "Portrait of Júlia")} fetchPriority="high" />
-            <figcaption>Júlia Guyer <span>✳</span></figcaption>
           </figure>
           <span className="editorial-kit__hero-line" aria-hidden="true" />
         </section>
@@ -198,7 +193,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
               <p className="editorial-kit__kicker">01 / {t("Trabalhos selecionados", "Selected work")}</p>
               <h2>the <em>jules edit.</em></h2>
             </div>
-            <span className="editorial-kit__section-aside">{t("Histórias criadas com marcas", "Stories created with brands")}</span>
+            <span className="editorial-kit__section-aside">{t("um pouco da minha criação, do meu olhar.", "a little of what I create, through my lens.")}</span>
           </div>
           <div className="editorial-kit__work-grid">
             {displayed.map((project) => <CampaignCard key={project.id} project={project} t={t} onSelect={() => setSelected(project)} />)}
@@ -256,7 +251,6 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
               <p className="editorial-kit__kicker">03 / {t("Comunidade", "Community")}</p>
               <h2>{t("quem está", "who's")} <em>{t("por aqui.", "here.")}</em></h2>
             </div>
-            <span className="editorial-kit__section-aside">{t("Retrato da audiência · 2026", "Audience snapshot · 2026")}</span>
           </div>
           <div className="editorial-kit__audience-layout">
             <div className="editorial-kit__audience-donuts">
@@ -289,7 +283,6 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
               <p className="editorial-kit__kicker">04 / {t("Colaborações", "Collaborations")}</p>
               <h2>{t("boas histórias,", "good stories,")} <em>{t("boas companhias.", "great company.")}</em></h2>
             </div>
-            <span className="editorial-kit__section-aside">{t("Passe o mouse para pausar · clique para ver o case", "Hover to pause · click to view a case")}</span>
           </div>
           <div className={"editorial-kit__brands-viewport" + (brandPaused ? " is-paused" : "")}
             role="region" aria-label={t("Marcas com quem já trabalhei", "Brands I've worked with")}
@@ -300,7 +293,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
                 {projects.map((project) => (
                   <button className="editorial-kit__brand" type="button" key={project.id}
                     onClick={() => setSelected(project)} aria-label={t("Ver campanha: ", "View campaign: ") + project.brand}>
-                    <BrandLogo project={project} /><span>{project.brand}</span>
+                    <BrandLogo project={project} />
                   </button>
                 ))}
               </div>
@@ -316,54 +309,40 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         <section id="formats" className="editorial-kit__section editorial-kit__formats" data-reveal>
           <div className="editorial-kit__section-head">
             <div>
-              <p className="editorial-kit__kicker">05 / {t("Possibilidades de colaboração", "Ways to collaborate")}</p>
+              <p className="editorial-kit__kicker">05 / {t("Colaborações", "Collaborations")}</p>
               <h2>{t("vamos criar", "let's create")} <em>{t("juntos.", "together.")}</em></h2>
             </div>
-            <p className="editorial-kit__formats-intro">{t("Cada marca tem uma história diferente. Vamos encontrar o formato certo para contar a sua.", "Every brand has a different story. Let's find the right way to tell yours.")}</p>
           </div>
-
-          <div className="editorial-kit__formats-layout">
-            <div className="editorial-kit__idea-panel">
-              <p className="editorial-kit__small-title">{t("O que sua marca quer fazer?", "What does your brand need?")}</p>
-              <div className="editorial-kit__idea-chips" role="group" aria-label={t("Escolha uma ideia de campanha", "Choose a campaign idea")}>
-                {CONTENT_IDEAS.map((item) => <button type="button" key={item.id} aria-pressed={activeIdea === item.id}
-                  onClick={() => setActiveIdea(item.id)}>{t(item.pt, item.en)} <span aria-hidden="true">↗</span></button>)}
+          <div className="editorial-kit__services">
+            <div className="editorial-kit__services-intro">
+              <p className="editorial-kit__small-title">{t("O que eu faço", "What I do")}</p>
+              <div className="editorial-kit__skills" aria-label={t("Serviços criativos", "Creative services")}>
+                <span>{t("Roteiro", "Scriptwriting")}</span>
+                <span>{t("Edição de vídeo", "Video editing")}</span>
+                <span>{t("Direção criativa", "Creative direction")}</span>
+                <span>{t("Produção de conteúdo", "Content production")}</span>
               </div>
-              <div className="editorial-kit__idea-display" key={activeIdea} aria-live="polite">
-                <span aria-hidden="true">✳</span>
-                <h3>{t(idea.pt, idea.en)}</h3>
-                <p>{t(idea.descriptionPt, idea.descriptionEn)}</p>
-              </div>
-              <button className="editorial-kit__text-action" type="button" onClick={() => setContact(true)}>{t("Conversar sobre essa ideia", "Talk about this idea")} <span aria-hidden="true">↗</span></button>
+              <p className="editorial-kit__services-note">{t("Também estou aberta a ideias e formatos construídos junto com a marca.", "I'm also open to new ideas and custom formats developed with brands.")}</p>
             </div>
-
-            <div className="editorial-kit__offers-panel">
+            <div className="editorial-kit__services-options">
               <div className="editorial-kit__offers-head">
-                <p className="editorial-kit__small-title">{t("Como podemos trabalhar", "How we can work together")}</p>
-                <div className="editorial-kit__tabs" role="group" aria-label={t("Tipo de colaboração", "Collaboration type")}>
-                  <button type="button" aria-pressed={offerType === "influ"} onClick={() => chooseOfferType("influ")}>Influencer</button>
-                  <button type="button" aria-pressed={offerType === "ugc"} onClick={() => chooseOfferType("ugc")}>UGC</button>
+                <p className="editorial-kit__small-title">{t("Como podemos colaborar", "Ways we can collaborate")}</p>
+                <div className="editorial-kit__tabs" role="group" aria-label={t("Tipo de parceria", "Collaboration type")}>
+                  <button type="button" aria-pressed={offerType === "influ"} onClick={() => setOfferType("influ")}>Influencer</button>
+                  <button type="button" aria-pressed={offerType === "ugc"} onClick={() => setOfferType("ugc")}>UGC</button>
                 </div>
               </div>
               <p className="editorial-kit__offer-description">{offerType === "influ"
-                ? t("Histórias publicadas nos meus canais.", "Stories published on my channels.")
-                : t("Conteúdos feitos para os canais da sua marca.", "Content made for your brand's channels.")}</p>
-              <div className="editorial-kit__offer-list">
-                {OFFERS[offerType].map((offer, index) => <div className="editorial-kit__offer" key={offer.name}>
-                  <button type="button" aria-expanded={activeOffer === index} aria-controls={"editorial-offer-" + offerType + "-" + index}
-                    onClick={() => setActiveOffer(activeOffer === index ? -1 : index)}>
-                    <span className="editorial-kit__offer-num">0{index + 1}</span>
-                    <span><small>{offer.name}</small><strong>{t(offer.pt, offer.en)}</strong></span>
-                    <span className="editorial-kit__offer-icon" aria-hidden="true">{activeOffer === index ? "−" : "+"}</span>
-                  </button>
-                  <div id={"editorial-offer-" + offerType + "-" + index} className="editorial-kit__offer-detail" hidden={activeOffer !== index}>
-                    <ul>{offer.items.map(([pt, en]) => <li key={pt}>{t(pt, en)}</li>)}</ul>
-                    <button type="button" onClick={() => setContact(true)}>{t("Solicitar proposta", "Request a proposal")} ↗</button>
-                  </div>
-                </div>)}
-              </div>
-              <p className="editorial-kit__offer-note">{t("Formatos combináveis. Quantidades e direitos de uso definidos em proposta.", "Formats can be combined. Quantities and usage rights are agreed in the proposal.")}</p>
+                ? t("Conteúdo publicado nos meus canais.", "Content published on my channels.")
+                : t("Conteúdo criado para os canais da marca.", "Content created for brand channels.")}</p>
+              <ul className="editorial-kit__service-tags" key={offerType}>
+                {COLLAB_FORMATS[offerType].map(([pt, en]) => <li key={pt}>{t(pt, en)}</li>)}
+              </ul>
             </div>
+          </div>
+          <div className="editorial-kit__services-invite">
+            <p>{t("Me conta sua ideia, os objetivos e os prazos. Quanto mais contexto, mais alinhada será nossa criação.", "Tell me your idea, goals and timeline. The more context you share, the better we can create together.")}</p>
+            <button type="button" onClick={() => setContact(true)}>{t("Me conte sua ideia", "Share your idea")} <span aria-hidden="true">↗</span></button>
           </div>
         </section>
 
