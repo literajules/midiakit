@@ -503,7 +503,7 @@
 /* Original image references uploaded by user, lightly layered so content remains readable.
    Use a dedicated gallery image host; source images remain unaffected. */
 .editorial-kit__hero::before {
-  background-image:url("https://jules-studio.floot.app/_cdn/static/992a723f-2bec-44ac-a3ea-9ed5d1cf12af-jules-paper-script.webp");
+  background-image:url("/images/editorial/jules-paper-script.webp");
   background-repeat:no-repeat;
   background-size:cover;
   filter:none;
@@ -516,13 +516,13 @@
   mask-image:linear-gradient(to right,black 40%,transparent 100%);
 }
 .editorial-kit__hero::after {display:block;position:absolute;content:"";pointer-events:none;inset:auto -3% 5% auto;width:clamp(75px,12vw,150px);height:clamp(95px,17vw,200px);
-  background:url("https://jules-studio.floot.app/_cdn/static/c1a0ed97-baad-4e0e-8b9b-80703bce6749-jules-ballerina.webp") center/contain no-repeat;
+  background:url("/images/editorial/jules-ballerina.webp") center/contain no-repeat;
   opacity:.38;transform:rotate(8deg);
 }
 .editorial-kit__section--portfolio::before {
   background-image:
     linear-gradient(110deg,rgba(250,239,220,.89),rgba(247,232,228,.94)),
-    url("https://jules-studio.floot.app/_cdn/static/f1379872-e1be-410a-9f9a-4573db4435c1-jules-paper-emboss.webp");
+    url("/images/editorial/jules-paper-emboss.webp");
   background-repeat:repeat;
   background-size:cover,420px auto;
 }
@@ -535,7 +535,7 @@
   width:clamp(110px,18vw,220px);
   height:clamp(110px,18vw,220px);
   pointer-events:none;
-  background:url("https://jules-studio.floot.app/_cdn/static/0c482acb-d93d-4555-ac04-228484db253f-jules-vines.webp") center/contain no-repeat;
+  background:url("/images/editorial/jules-vines.webp") center/contain no-repeat;
   opacity:.2;
 }
 .editorial-kit__portfolio-heading,.editorial-kit__work-grid,.editorial-kit__more {position:relative;z-index:1;}
@@ -543,14 +543,14 @@
 .editorial-kit__section--brands::after {
   content:"";position:absolute;z-index:-1;right:-8%;bottom:12%;
   width:min(30vw,290px);height:350px;
-  background:url("https://jules-studio.floot.app/_cdn/static/90084037-d719-4dc0-8760-a5df76e49df6-jules-lace.webp") center/cover no-repeat;
+  background:url("/images/editorial/jules-lace.webp") center/cover no-repeat;
   opacity:.17;mask-image:linear-gradient(to left,black,transparent);
   pointer-events:none;
 }
 .editorial-kit__contact::before {
   content:"";position:absolute;pointer-events:none;
   bottom:0;right:0;width:35%;height:95%;opacity:.15;
-  background:url("https://jules-studio.floot.app/_cdn/static/20aba22e-78e5-4a3c-8782-ed78a39b8ce0-jules-handwriting.webp") center/cover no-repeat;
+  background:url("/images/editorial/jules-handwriting.webp") center/cover no-repeat;
   mask-image:linear-gradient(to left,black,transparent);
 }
 @media(max-width:600px) {
@@ -580,7 +580,7 @@
 }
 .editorial-kit__glitch-layer {
   position:absolute;inset:0;
-  background:url("https://jules-studio.floot.app/_cdn/static/3c63b4b1-69d9-49c8-8741-4b772ad0e19f-jules-red-pixel-glitch.webp") center/contain no-repeat;
+  background:url("/images/editorial/jules-red-pixel-glitch.webp") center/contain no-repeat;
 }
 .editorial-kit__glitch-layer--base {
   animation:jules-glitch-pulse 5.3s steps(1,end) infinite;
@@ -664,14 +664,14 @@
 .editorial-kit__section--portfolio{padding-top:120px}
 .editorial-kit__section--portfolio::before{
   background-image:linear-gradient(110deg,rgba(245,239,229,.94),rgba(245,239,229,.94)),
-  url("https://jules-studio.floot.app/_cdn/static/f1379872-e1be-410a-9f9a-4573db4435c1-jules-paper-emboss.webp");
+  url("/images/editorial/jules-paper-emboss.webp");
 }
 .editorial-kit__section--portfolio::after{display:none}
 .editorial-kit__portfolio-heading h2{color:var(--kit-wine)}
 .editorial-kit__portfolio-heading h2 em{color:var(--kit-wine)}
 .editorial-kit__lace-accent{
   position:absolute;right:-6%;top:-80px;width:170px;height:118px;
-  background:url("https://jules-studio.floot.app/_cdn/static/00caaeb1-f713-4bf3-85be-3d1249bda253-jules-lace-trim.webp") center/contain no-repeat;
+  background:url("/images/editorial/jules-lace.webp") center/contain no-repeat;
   opacity:.32;transform:translateY(15px);transition:transform .9s ease,opacity .9s ease;pointer-events:none;
 }
 .editorial-kit__section--portfolio.is-visible .editorial-kit__lace-accent{transform:translateY(0);opacity:.42}
@@ -697,7 +697,7 @@
 .editorial-kit__section--brands{position:relative}
 .editorial-kit__botanical-accent{
   position:absolute;right:1%;top:-58px;width:140px;height:170px;
-  background:url("https://jules-studio.floot.app/_cdn/static/0c482acb-d93d-4555-ac04-228484db253f-jules-vines.webp") center/contain no-repeat;
+  background:url("/images/editorial/jules-vines.webp") center/contain no-repeat;
   pointer-events:none;opacity:.24;transform:translateY(12px);
   transition:opacity .9s,transform .9s;
 }
@@ -739,4 +739,124 @@
 }
 @media(prefers-reduced-motion:reduce){
   .editorial-kit__lace-accent,.editorial-kit__botanical-accent{transition:none;transform:none}
+}
+
+/* REFINEMENT · compact, legible editorial portfolio with real bundled imagery */
+.editorial-kit {
+  --kit-paper:#f5efe5;--kit-wine:#682c3b;--kit-rose:#cfa2ad;
+  --kit-ink:#332c2c;background:var(--kit-paper);
+}
+.editorial-kit__hero h1 {
+  font:500 clamp(3.3rem,6.8vw,6.9rem)/.94 var(--font-cormorant),Georgia,serif;
+  letter-spacing:-.035em;color:var(--kit-wine);
+}
+.editorial-kit__hero h1 span{font-weight:400;letter-spacing:-.035em;font-size:.8em}
+.editorial-kit__hero h1 em{
+  font:italic 500 1.07em/.9 var(--font-cormorant),Georgia,serif;
+  letter-spacing:-.04em;color:var(--kit-wine);transform:none;
+}
+.editorial-kit__name{font:italic 500 33px/1 var(--font-cormorant),Georgia,serif;letter-spacing:-.025em}
+.editorial-kit__section-head h2,
+.editorial-kit__contact h2 {
+  font:500 clamp(2.7rem,4.3vw,4.5rem)/1 var(--font-cormorant),Georgia,serif;
+  letter-spacing:-.025em;
+}
+.editorial-kit__section-head h2 em,
+.editorial-kit__contact h2 em{
+  font:italic 500 1em/1 var(--font-cormorant),Georgia,serif;
+  color:var(--kit-wine);letter-spacing:-.025em;
+}
+.editorial-kit__portfolio-heading h2 {
+  font:500 clamp(3.9rem,7.5vw,7.3rem)/.91 var(--font-cormorant),Georgia,serif;
+  letter-spacing:-.06em;
+}
+.editorial-kit__portfolio-heading h2 span{font-size:.65em;vertical-align:6%;letter-spacing:-.04em}
+.editorial-kit__portfolio-heading h2 em {
+  font:italic 500 1em/.93 var(--font-cormorant),Georgia,serif;
+  color:var(--kit-wine);text-shadow:none;letter-spacing:-.05em;
+}
+.editorial-kit__project-label strong{
+  font:500 clamp(1.2rem,1.8vw,1.6rem)/1.08 var(--font-cormorant),Georgia,serif;
+  color:var(--kit-wine);
+}
+/* Three smaller campaign previews per desktop row; offset editorial rhythm. */
+.editorial-kit__work-grid {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(100%,930px);margin-inline:auto;
+  gap:54px clamp(18px,3vw,40px);align-items:start;
+}
+.editorial-kit__project,
+.editorial-kit__project--featured,
+.editorial-kit__project--3,
+.editorial-kit__project--4 {
+  grid-column:auto;min-width:0;width:100%;max-width:286px;margin:0;
+}
+.editorial-kit__project:nth-child(3n + 2){margin-top:55px}
+.editorial-kit__project:nth-child(3n + 3){margin-top:22px}
+.editorial-kit__project-cover,
+.editorial-kit__project--featured .editorial-kit__project-cover{
+  aspect-ratio:3 / 4;border:0;outline:0;padding:0;background:#eae0d8;
+  box-shadow:none;overflow:hidden;isolation:isolate;
+}
+.editorial-kit__project--featured .editorial-kit__project-cover img,
+.editorial-kit__project--featured .editorial-kit__project-cover video {
+  inset:0;width:100%;height:100%;
+}
+.editorial-kit__project-cover img,
+.editorial-kit__project-cover video{object-fit:cover}
+.editorial-kit__project--featured .editorial-kit__project-cover::after {
+  content:"";position:absolute;inset:5px;z-index:2;pointer-events:none;
+  border:1px solid rgba(255,245,224,.65);
+  outline:1px solid rgba(104,44,59,.32);
+  outline-offset:3px;
+}
+.editorial-kit__project-label{gap:2px}
+.editorial-kit__project-label > span{font-size:11px}
+/* Use source imagery as legible, visible accents—never washed out beneath paper. */
+.editorial-kit__lace-accent {
+  display:block;position:absolute;left:auto;right:0;top:-96px;
+  width:clamp(120px,15vw,185px);height:clamp(130px,17vw,210px);
+  object-fit:contain;object-position:center;
+  opacity:.6;transform:rotate(-8deg) translateY(12px);
+  transition:opacity .7s ease,transform .7s ease;
+  pointer-events:none;z-index:2;
+}
+.editorial-kit__section--portfolio.is-visible .editorial-kit__lace-accent {
+  opacity:.68;transform:rotate(-8deg) translateY(0);
+}
+.editorial-kit__botanical-accent {
+  display:block;position:absolute;right:1%;top:-53px;
+  width:clamp(90px,12vw,145px);height:clamp(120px,14vw,175px);
+  object-fit:contain;opacity:.52;transform:translateY(12px);
+  transition:opacity .8s,transform .8s;pointer-events:none;
+}
+.editorial-kit__section--brands.is-visible .editorial-kit__botanical-accent {
+  opacity:.64;transform:translateY(0);
+}
+.editorial-kit__hero::before{opacity:.2}
+.editorial-kit__hero::after{opacity:.35}
+.editorial-kit__section--portfolio::before{
+  background-image:linear-gradient(110deg,rgba(245,239,229,.86),rgba(245,239,229,.89)),
+  url("/images/editorial/jules-paper-emboss.webp");
+}
+.editorial-kit__glitch-mark {opacity:.7;right:1%;top:-37px;width:85px;height:110px}
+.editorial-kit__contact::before{opacity:.19}
+/* Keep campaigns visible when revealed even if only part of a row is onscreen. */
+@media(max-width:900px){
+  .editorial-kit__work-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:620px;gap:42px 22px}
+  .editorial-kit__project:nth-child(n){margin-top:0}
+  .editorial-kit__project:nth-child(even){margin-top:35px}
+}
+@media(max-width:600px) {
+  .editorial-kit__hero h1{font-size:clamp(3.35rem,11vw,5.4rem)}
+  .editorial-kit__portfolio-heading h2{font-size:clamp(3.5rem,12vw,5.7rem)}
+  .editorial-kit__work-grid{gap:28px 14px}
+  .editorial-kit__project:nth-child(even){margin-top:24px}
+  .editorial-kit__project-cover{aspect-ratio:3 / 4}
+  .editorial-kit__project-label strong{font-size:1.28rem}
+  .editorial-kit__lace-accent{right:0;top:-68px;width:85px;height:115px}
+  .editorial-kit__glitch-mark{top:-82px;right:0;width:56px;height:70px}
+}
+@media(prefers-reduced-motion:reduce){
+  .editorial-kit__lace-accent,.editorial-kit__botanical-accent{transition:none!important;transform:none!important}
 }
