@@ -565,3 +565,8 @@
   .editorial-kit__project--1,.editorial-kit__project--4 {margin-top:22px;}
   .editorial-kit__contact {padding:45px 22px;}
 }
+
+/* Quiet international availability line at the very end of the media kit. */
+.editorial-kit__footnote { padding-bottom: 10px; }
+.editorial-kit__location-note { margin: 0; padding: 0 0 38px; text-align: center; color: #826d70; font: 400 11px/1.6 var(--font-sans),system-ui,sans-serif; letter-spacing: .015em; }
+@media(max-width:600px) { .editorial-kit__location-note { padding: 7px 12px 30px; font-size: 11px; } }
