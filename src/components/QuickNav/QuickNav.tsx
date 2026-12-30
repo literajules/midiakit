@@ -11,7 +11,7 @@ export type NavTarget =
   | { scene: "quarto"; note: "mural" | "relogio" }
   | { scene: "quarto"; contact: true };
 
-type Props = { onNavigate: (target: NavTarget) => void };
+type Props = { onNavigate: (target: NavTarget) => void; onQuickAccess: () => void };
 type Panel = "brands" | "formats";
 type IconId = "stats" | "audience" | "portfolio" | "brands" | "formats" | "contact";
 type NavItem = { id: IconId; pt: string; en: string; hintPt: string; hintEn: string } &
@@ -26,9 +26,9 @@ const NAV_ITEMS: NavItem[] = [
   { id: "contact", pt: "Contato", en: "Contact", hintPt: "Vamos criar juntos?", hintEn: "Let's create together?", target: { scene: "quarto", contact: true } },
 ];
 
-type OfferType = "influ" | "ugc";
+export type OfferType = "influ" | "ugc";
 type Offer = { name: string; pt: string; en: string; items: [string, string][] };
-const OFFERS: Record<OfferType, Offer[]> = {
+export const OFFERS: Record<OfferType, Offer[]> = {
   influ: [
     { name: "Signature", pt: "Ação pontual", en: "One-off campaign", items: [
       ["Reels ou TikTok", "Reels or TikTok"],
@@ -111,12 +111,31 @@ function AppGlyph({ id }: { id: IconId }) {
   );
 }
 
-export default function QuickNav({ onNavigate }: Props) {
+export default function QuickNav({ onNavigate, onQuickAccess }: Props) {
   const { language, setLanguage, t } = useLanguage();
   const [panel, setPanel] = useState<Panel | null>(null);
   const [selected, setSelected] = useState<ProjectCase | null>(null);
   const brandTrack = useRef<HTMLDivElement>(null);
   const [offerType, setOfferType] = useState<OfferType>("influ");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const outside = (event: PointerEvent) => {
+      if (!drawerRef.current?.contains(event.target as Node)) setDrawerOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setDrawerOpen(false); triggerRef.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [drawerOpen]);
 
   useEffect(() => {
     if (panel !== "brands" || selected) return;
@@ -157,28 +176,44 @@ export default function QuickNav({ onNavigate }: Props) {
   return (
     <>
       <div className="quick-nav-controls">
-        <nav className="quick-nav" aria-label={t("Mídia kit — acesso rápido para marcas", "Media kit — quick access for brands")}>
-          <span className="quick-nav__caption">{t("Mídia kit · acesso rápido", "Media kit · quick access")}</span>
-          <ul className="quick-nav__list">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id} className={item.id === "contact" ? "quick-nav__item quick-nav__item--contact" : "quick-nav__item"}>
-                <button
-                  type="button"
-                  className={`quick-nav__link quick-nav__link--${item.id}`}
-                  aria-label={`${t(item.pt, item.en)}: ${t(item.hintPt, item.hintEn)}`}
-                  onClick={() => {
-                    if ("panel" in item) { setSelected(null); setOfferType("influ"); setPanel(item.panel); }
-                    else onNavigate(item.target);
-                  }}
-                >
-                  <span className="quick-nav__tooltip" aria-hidden="true">{t(item.hintPt, item.hintEn)}</span>
-                  <span className="quick-nav__tile"><AppGlyph id={item.id} /></span>
-                  <span className="quick-nav__label">{t(item.pt, item.en)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div ref={drawerRef} className="quick-drawer"
+          onPointerEnter={(event) => { if (event.pointerType === "mouse") setDrawerOpen(true); }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse" && !drawerRef.current?.querySelector(":focus-visible")) setDrawerOpen(false);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setDrawerOpen(false);
+          }}>
+          <button ref={triggerRef} type="button" className="quick-drawer__trigger" aria-expanded={drawerOpen}
+            aria-controls="quick-drawer-menu" aria-label={t("Acesso rápido", "Quick access")}
+            onClick={(event) => {
+              const touch = event.nativeEvent instanceof PointerEvent && event.nativeEvent.pointerType !== "mouse";
+              if (event.detail === 0 || touch || window.matchMedia("(hover: none)").matches) setDrawerOpen((open) => !open);
+              else setDrawerOpen(true);
+            }}>
+            <span aria-hidden="true">{drawerOpen ? "›" : "‹"}</span>
+            <span className="quick-drawer__trigger-label">{t("Mídia kit", "Media kit")}</span>
+          </button>
+          <nav id="quick-drawer-menu" hidden={!drawerOpen} className="quick-drawer__panel" aria-label={t("Mídia kit — acesso rápido", "Media kit — quick access")}>
+            <ul className="quick-drawer__list">
+              {NAV_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <button type="button" className="quick-drawer__link"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      if ("panel" in item) { setSelected(null); setOfferType("influ"); setPanel(item.panel); }
+                      else onNavigate(item.target);
+                    }}>
+                    <AppGlyph id={item.id} /><span>{t(item.pt, item.en)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button type="button" className="quick-drawer__switch" onClick={onQuickAccess}>
+              {t("Abrir Quick Access", "Open Quick Access")} <span aria-hidden="true">↗</span>
+            </button>
+          </nav>
+        </div>
         <div className="language-toggle" role="group" aria-label={t("Idioma", "Language")}>
           <button type="button" lang="pt-BR" aria-label="Português" aria-pressed={language === "pt"} onClick={() => setLanguage("pt")}>PT</button>
           <button type="button" lang="en" aria-label="English" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>ENG</button>

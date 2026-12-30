@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/Language";
+import { audienceFields, statsFields } from "@/components/mediaKitData";
 
 import { useEffect, useState } from "react";
 import RoomScene from "@/components/RoomScene/RoomScene";
@@ -418,12 +419,7 @@ export default function Quarto({
               { label: t("homens", "men"), value: 2.8 },
             ],
           }}
-          fields={[
-            { value: t("97,2%", "97.2%"), label: t("público feminino", "women"), description: t("dezembro/26", "December/26") },
-            { value: t("73,6%", "73.6%"), label: t("entre 18 e 34 anos", "ages 18–34"), description: t("dezembro/26", "December/26") },
-            { value: "42%", label: t("entre 25 e 34 anos", "ages 25–34"), description: t("faixa principal · dez/2026", "top age group · Dec 2026") },
-            { value: t("95,6%", "95.6%"), label: t("público no Brasil", "audience in Brazil"), description: t("Portugal: 2,6% · nov/2026", "Portugal: 2.6% · Nov 2026") },
-          ]}
+          fields={audienceFields(t)}
         />
       )}
       {note === "relogio" && (
@@ -432,14 +428,7 @@ export default function Quarto({
           originPoint={origin}
           title={t("números de agora", "the numbers right now")}
           titleId="clock-note-title"
-          fields={[
-            { value: t("31.059", "31,059"), label: t("seguidores no Instagram", "Instagram followers") },
-            { value: t("20,6 mil", "20.6K"), label: t("views por Reel", "views per Reel") },
-            { value: t("27,1 mil", "27.1K"), label: t("views por post", "views per post") },
-            { value: t("5,8 mil", "5.8K"), label: t("views por Story", "views per Story") },
-            { value: t("1,31 mi", "1.31M"), label: t("visualizações", "views"), description: t("16 nov – 15 dez/2026", "Nov 16 – Dec 15, 2026") },
-            { value: t("519,8 mil", "519.8K"), label: t("visualizadores", "viewers"), description: t("16 nov – 15 dez/2026", "Nov 16 – Dec 15, 2026") },
-          ]}
+          fields={statsFields(t)}
         />
       )}
     </>
