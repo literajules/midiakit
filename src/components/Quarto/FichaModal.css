@@ -365,7 +365,7 @@
 }
 .ficha-modal__willow-image img { object-fit:contain; }
 .ficha-modal__willow-fragment {
-  background:url("https://jules-studio.floot.app/_cdn/static/f9d53186-6430-4b31-a713-3a83efb2b8e9-willow-digital-loop.gif") center/contain no-repeat;
+  background:url("/images/editorial/jules-willow-still.webp") center/contain no-repeat;
   animation:ficha-willow-glitch 7s steps(1,end) infinite;opacity:0;
 }
 @keyframes ficha-willow-glitch {
@@ -379,3 +379,15 @@
   .ficha-modal__willow {width:95px;height:125px;margin:12px auto 4px;}
 }
 @media(prefers-reduced-motion:reduce){.ficha-modal__willow-fragment{display:none;animation:none}}
+
+/* Same-origin willow: gentle motion + discreet pixel fragmentation. */
+@media(prefers-reduced-motion:no-preference){
+ .ficha-modal__willow-image {transform-origin:50% 95%;animation:ficha-willow-breathe 5.6s ease-in-out infinite;}
+}
+@keyframes ficha-willow-breathe{
+  0%,100%{transform:rotate(-.8deg) translateX(-1px)}
+  50%{transform:rotate(.8deg) translateX(1px)}
+}
+@media(prefers-reduced-motion:reduce){
+ .ficha-modal__willow-image{animation:none!important;transform:none!important}
+}
