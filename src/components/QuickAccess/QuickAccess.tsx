@@ -49,6 +49,10 @@ function CampaignCard({ project, onSelect, t }: {
   const fallback = project.deliveries?.[0]?.posterUrl ?? project.imageUrl;
   const [near, setNear] = useState(false);
   const [firstFrame, setFirstFrame] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  // A representative intro frame while per-video title timestamps are reviewed.
+  const coverAt = (video: HTMLVideoElement) => Math.min(1.1, Number.isFinite(video.duration) ? Math.max(0, video.duration - 0.08) : 1.1);
+  const keepPoster = project.id === "md-vinyl" && Boolean(fallback);
 
   useEffect(() => {
     if (!frame) return;
@@ -69,7 +73,7 @@ function CampaignCard({ project, onSelect, t }: {
     const video = player.current;
     if (!video) return;
     video.pause();
-    try { if (video.readyState >= 2) video.currentTime = 0.04; } catch {}
+    try { if (video.readyState >= 2) video.currentTime = coverAt(video); } catch {}
   };
   const play = () => {
     const video = player.current;
@@ -79,7 +83,7 @@ function CampaignCard({ project, onSelect, t }: {
 
   return (
     <button type="button" data-reveal-item className="editorial-kit__project"
-      onClick={onSelect} onMouseEnter={play} onMouseLeave={reset} onFocus={play} onBlur={reset}
+      onClick={onSelect} onMouseEnter={() => { setHovered(true); play(); }} onMouseLeave={() => { setHovered(false); reset(); }} onFocus={() => { setHovered(true); play(); }} onBlur={() => { setHovered(false); reset(); }}
       aria-label={t("Ver campanha: ", "View campaign: ") + project.brand}>
       <span className="editorial-kit__project-cover">
         {fallback && (
@@ -89,11 +93,11 @@ function CampaignCard({ project, onSelect, t }: {
         {frame && (
           <video ref={player} src={near ? frame : undefined} preload={near ? "auto" : "none"}
             muted playsInline loop aria-hidden="true" tabIndex={-1}
-            className={firstFrame ? "has-first-frame" : ""}
+            className={firstFrame && (!keepPoster || hovered) ? "has-first-frame" : ""}
             onLoadedData={(event) => {
               const video = event.currentTarget;
               try {
-                if (video.duration > 0.06) video.currentTime = 0.04;
+                if (video.duration > 0.06) video.currentTime = coverAt(video);
                 else setFirstFrame(true);
               } catch { setFirstFrame(true); }
             }}
