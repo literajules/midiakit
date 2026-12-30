@@ -570,3 +570,55 @@
 .editorial-kit__footnote { padding-bottom: 10px; }
 .editorial-kit__location-note { margin: 0; padding: 0 0 38px; text-align: center; color: #826d70; font: 400 11px/1.6 var(--font-sans),system-ui,sans-serif; letter-spacing: .015em; }
 @media(max-width:600px) { .editorial-kit__location-note { padding: 7px 12px 30px; font-size: 11px; } }
+
+/* Original red halftone graphic: fractured halftone loop, not a photo glitch. */
+.editorial-kit__portfolio-heading { position: relative; }
+.editorial-kit__glitch-mark {
+  position:absolute;right:clamp(8px,4vw,75px);top:clamp(-26px,-1.5vw,-8px);
+  width:clamp(62px,10vw,142px);height:clamp(80px,11.7vw,165px);
+  pointer-events:none;display:block;z-index:2;transform:rotate(8deg);
+}
+.editorial-kit__glitch-layer {
+  position:absolute;inset:0;
+  background:url("https://jules-studio.floot.app/_cdn/static/3c63b4b1-69d9-49c8-8741-4b772ad0e19f-jules-red-pixel-glitch.webp") center/contain no-repeat;
+}
+.editorial-kit__glitch-layer--base {
+  animation:jules-glitch-pulse 5.3s steps(1,end) infinite;
+}
+.editorial-kit__glitch-layer--fragment {
+  opacity:0;filter:contrast(1.4);
+  animation:jules-glitch-slice 5.3s steps(1,end) infinite;
+}
+@keyframes jules-glitch-pulse {
+  0%,11%,13%,47%,49%,92%,100%{opacity:.8;transform:translate(0,0)}
+  12%{opacity:.62;transform:translate(3px,-2px)}
+  48%{opacity:.76;transform:translate(-3px,1px)}
+  93%{opacity:.55;transform:translate(2px,0)}
+}
+@keyframes jules-glitch-slice {
+  0%,10%,14%,46%,51%,91%,96%,100%{opacity:0;transform:none;clip-path:inset(0 0 0 0)}
+  11%{opacity:.85;transform:translate(8px,-2px);clip-path:inset(16% 0 68% 0)}
+  12%{opacity:.75;transform:translate(-6px,2px);clip-path:inset(50% 0 38% 0)}
+  47%{opacity:.9;transform:translate(-8px,0);clip-path:inset(35% 0 45% 0)}
+  48%{opacity:.6;transform:translate(7px,1px);clip-path:inset(70% 0 15% 0)}
+  92%{opacity:.75;transform:translate(5px,-1px);clip-path:inset(22% 0 59% 0)}
+  93%{opacity:.8;transform:translate(-5px,1px);clip-path:inset(60% 0 24% 0)}
+}
+@media(max-width:600px) {
+  .editorial-kit__glitch-mark {top:-65px;right:4px;width:65px;height:78px;opacity:.75}
+}
+/* Sequentially reveal each project, not only whole sections. */
+.editorial-kit__project {
+  transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .7s ease;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .editorial-kit__project[data-reveal-item]:not(.is-visible){
+    opacity:0;transform:translateY(45px);
+  }
+  .editorial-kit__project[data-reveal-item].is-visible{opacity:1}
+}
+@media(prefers-reduced-motion:reduce) {
+  .editorial-kit__glitch-layer{animation:none!important;transform:none!important}
+  .editorial-kit__glitch-layer--fragment{display:none}
+  .editorial-kit__project[data-reveal-item]{opacity:1!important;transform:none!important}
+}
