@@ -137,6 +137,8 @@ export default function CrystalBallLoading({ onChoose, onFinished }: { onChoose:
         }
       }}
     >
+      <div className="crystal-loading__orbit-lines" aria-hidden="true"><i/><i/><i/></div>
+      <div className="crystal-loading__flicker-light" aria-hidden="true" />
       <div className="crystal-loading__stars" aria-hidden="true">
         {STARS.map((s, i) => (
           <span
