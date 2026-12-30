@@ -423,3 +423,145 @@
   .editorial-kit__project-action,
   .editorial-kit [data-reveal] {transition:none!important;transform:none!important;}
 }
+
+/* Clean editorial pass: imagery and whitespace take the lead over labels & boxes. */
+.editorial-kit {
+  background:#f7f1e7;
+  --kit-wine:#752d3e;
+  --kit-paper:#f7f1e7;
+}
+.editorial-kit__header { background:rgba(250,246,238,.93);border-bottom:1px solid #b9a7a538; }
+.editorial-kit__header nav a { font-size:12px; }
+.editorial-kit__room-link { border:0;border-bottom:1px solid #b898a1;border-radius:0;padding-inline:3px; }
+.editorial-kit__hero {
+  min-height:0;
+  padding:clamp(62px,8vw,105px) clamp(10px,2vw,25px) clamp(80px,10vw,120px);
+  gap:clamp(20px,4vw,65px);
+}
+.editorial-kit__hero::before { opacity:.45; }
+.editorial-kit__hero::after { display:none; }
+.editorial-kit__hero h1 {
+  font-size:clamp(3.7rem,7.9vw,8rem);
+  max-width:850px;
+}
+.editorial-kit__hero h1 em { text-shadow:none;color:#c27996;transform:translateX(2%); }
+.editorial-kit__intro-text { margin-top:30px;max-width:370px;font-size:15px; }
+.editorial-kit__portrait {
+  border:0; outline:0;border-radius:46% 46% 0 0;
+  box-shadow:10px 14px 0 rgba(232,164,189,.46);
+  height:clamp(245px,34vw,410px);
+  transform:rotate(2deg);
+}
+.editorial-kit__section {
+  padding:clamp(58px,7vw,86px) 0;
+  border-top:1px solid #bda5a538;
+}
+.editorial-kit__section--metrics { background:none; }
+.editorial-kit__metrics { gap:13px;margin-top:28px; }
+.editorial-kit__metrics>div { padding:10px 5px 10px 12px;border-left:1px solid #c7a0a7; }
+.editorial-kit__audience { background:transparent;padding:58px 0;margin:0;border-radius:0; }
+.editorial-kit__audience-grid {gap:28px;}
+.editorial-kit__section--portfolio {
+  padding-top:115px;
+  margin-top:0;
+}
+.editorial-kit__section--portfolio::before {
+  background:linear-gradient(150deg,#f8eccc 0%,#f7ebd9 52%,#f4e3e3 100%);
+  inset:0 -50vw;
+}
+.editorial-kit__portfolio-heading {margin-bottom:48px;}
+.editorial-kit__portfolio-heading h2 {font-size:clamp(4.5rem,10vw,10rem);}
+.editorial-kit__portfolio-heading h2 em {color:#c87798;text-shadow:none;}
+.editorial-kit__work-grid {gap:45px 24px;}
+.editorial-kit__project-cover {
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#f1e4dd;
+}
+.editorial-kit__project--1,.editorial-kit__project--4 {margin-top:35px;}
+.editorial-kit__project:hover {transform:translateY(-7px);}
+.editorial-kit__project-label strong {font-size:clamp(1.5rem,2.5vw,2.1rem);}
+.editorial-kit__project-action {
+  width:34px;height:34px;right:9px;bottom:9px;
+  background:rgba(249,244,235,.92);font-size:19px;
+}
+.editorial-kit__more { border:0;border-bottom:1px solid #ae8692;border-radius:0;background:transparent; }
+.editorial-kit__section--brands::before {display:none;}
+.editorial-kit__brands {gap:12px;}
+.editorial-kit__brand {
+  background:rgba(255,255,255,.55);
+  box-shadow:none;border:0;
+}
+.editorial-kit__brand:hover { box-shadow:none;transform:translateY(-3px); }
+.editorial-kit__packages {background:#422b32;border-radius:0;margin:10px 0 0; }
+.editorial-kit__package {padding:26px 22px;border-radius:0;}
+.editorial-kit__package-desc {margin-bottom:25px;}
+.editorial-kit__contact { border:0;border-radius:0;padding-block:70px;background:#eac5ce; }
+.editorial-kit__footnote {padding-bottom:35px;}
+
+/* Original image references uploaded by user, lightly layered so content remains readable.
+   Use a dedicated gallery image host; source images remain unaffected. */
+.editorial-kit__hero::before {
+  background-image:url("https://jules-studio.floot.app/_cdn/static/992a723f-2bec-44ac-a3ea-9ed5d1cf12af-jules-paper-script.webp");
+  background-repeat:no-repeat;
+  background-size:cover;
+  filter:none;
+  opacity:.22;
+  width:45%;
+  height:82%;
+  left:-9%;
+  top:0;
+  border-radius:0;
+  mask-image:linear-gradient(to right,black 40%,transparent 100%);
+}
+.editorial-kit__hero::after {display:block;position:absolute;content:"";pointer-events:none;inset:auto -3% 5% auto;width:clamp(75px,12vw,150px);height:clamp(95px,17vw,200px);
+  background:url("https://jules-studio.floot.app/_cdn/static/c1a0ed97-baad-4e0e-8b9b-80703bce6749-jules-ballerina.webp") center/contain no-repeat;
+  opacity:.38;transform:rotate(8deg);
+}
+.editorial-kit__section--portfolio::before {
+  background-image:
+    linear-gradient(110deg,rgba(250,239,220,.89),rgba(247,232,228,.94)),
+    url("https://jules-studio.floot.app/_cdn/static/f1379872-e1be-410a-9f9a-4573db4435c1-jules-paper-emboss.webp");
+  background-repeat:repeat;
+  background-size:cover,420px auto;
+}
+.editorial-kit__section--portfolio::after {
+  content:"";
+  position:absolute;
+  z-index:0;
+  right:-4%;
+  top:18px;
+  width:clamp(110px,18vw,220px);
+  height:clamp(110px,18vw,220px);
+  pointer-events:none;
+  background:url("https://jules-studio.floot.app/_cdn/static/0c482acb-d93d-4555-ac04-228484db253f-jules-vines.webp") center/contain no-repeat;
+  opacity:.2;
+}
+.editorial-kit__portfolio-heading,.editorial-kit__work-grid,.editorial-kit__more {position:relative;z-index:1;}
+.editorial-kit__section--brands {isolation:isolate;}
+.editorial-kit__section--brands::after {
+  content:"";position:absolute;z-index:-1;right:-8%;bottom:12%;
+  width:min(30vw,290px);height:350px;
+  background:url("https://jules-studio.floot.app/_cdn/static/90084037-d719-4dc0-8760-a5df76e49df6-jules-lace.webp") center/cover no-repeat;
+  opacity:.17;mask-image:linear-gradient(to left,black,transparent);
+  pointer-events:none;
+}
+.editorial-kit__contact::before {
+  content:"";position:absolute;pointer-events:none;
+  bottom:0;right:0;width:35%;height:95%;opacity:.15;
+  background:url("https://jules-studio.floot.app/_cdn/static/20aba22e-78e5-4a3c-8782-ed78a39b8ce0-jules-handwriting.webp") center/cover no-repeat;
+  mask-image:linear-gradient(to left,black,transparent);
+}
+@media(max-width:600px) {
+  .editorial-kit__hero { padding:68px 6px 55px;gap:20px; }
+  .editorial-kit__hero h1 {font-size:clamp(3.6rem,13vw,5.7rem);}
+  .editorial-kit__portrait {height:285px;width:min(70%,275px);}
+  .editorial-kit__hero::after {width:75px;height:115px;bottom:10px;right:3%;opacity:.3;}
+  .editorial-kit__section {padding:52px 0;}
+  .editorial-kit__portfolio-heading h2 {font-size:clamp(4rem,15vw,6.5rem);}
+  .editorial-kit__section--portfolio {padding-top:95px;}
+  .editorial-kit__work-grid {gap:25px 12px;}
+  .editorial-kit__project--1,.editorial-kit__project--4 {margin-top:22px;}
+  .editorial-kit__contact {padding:45px 22px;}
+}
