@@ -1,46 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import CozyCorner from "@/components/CozyCorner/CozyCorner";
 import ContentTV from "@/components/ContentTV/ContentTV";
 import Quarto from "@/components/Quarto/Quarto";
 import QuickNav, { type NavTarget } from "@/components/QuickNav/QuickNav";
 
-type Scene = "quarto" | "cozy-corner";
+import CrystalBallLoading from "@/components/Loading/CrystalBallLoading";
+import QuickAccess from "@/components/QuickAccess/QuickAccess";
 
-/**
- * Casca das cenas do mídia kit. Por clique (não por scroll): o quarto é a
- * cena inicial. Clicar na porta (quarto → cozy corner) ou na `BackArrow`
- * (cozy corner → quarto) troca a cena DIRETO, sem véu/tela de transição no
- * meio (removido — ver conversa "remover a tela de carregamento entre o
- * quarto e o cozy corner"; o antigo `DoorTransition` cobria a tela com uma
- * mensagem enquanto trocava por baixo).
- *
- * Cada cena ocupa só a própria tela (sem scroll-section extra depois do
- * cozy corner — o antigo "capítulo 3"/scrollytelling foi removido), então
- * a troca por clique continua sendo a única forma de ir de uma cena pra
- * outra. `switchScene` é o único lugar que troca a cena de verdade: muda o
- * estado e rola pro topo do `#top` (a `<main>` em page.tsx), pra cena nova
- * (quarto OU cozy corner) sempre começar do topo.
- *
- * `CrystalBallLoading` (em `AppShell.tsx`) é um overlay de tela cheia por
- * cima de tudo isso, não uma seção no fluxo da página — ela mesma some
- * sozinha (sem depender de scroll, automático ou manual) quando o
- * carregamento termina. Por isso o quarto não precisa mais de nenhum
- * `revealOnScroll`/fade ligado à posição de rolagem: nasce sempre
- * assentado/opaco, igual ao cozy corner.
- *
- * `QuickNav` (menu fixo no topo) reaproveita essa MESMA `switchScene` pra
- * levar o visitante direto a uma nota, pasta do laptop ou a ficha de
- * contato, de qualquer cena: `goTo` decide se precisa trocar de cena
- * (`queuedTarget` guarda o alvo até a cena certa estar em pé) ou se já
- * está na cena certa (aplica direto). `applyTarget` é o "fazer" de
- * verdade — abrir uma pasta do laptop (conteúdos/entregas — ver
- * CozyCorner.tsx `openFolder`), uma nota do quarto (números = relógio,
- * público = mural — ver Quarto.tsx `openNote`) ou a ficha (telefone —
- * ver Quarto.tsx `openContact`).
- */
-export default function Site() {
+type Scene = "quarto" | "cozy-corner";
+export type Experience = "room" | "quick";
+export default function Site({ initialMode = null }: { initialMode?: Experience | null }) {
+  const [mode, setMode] = useState<Experience | null>(initialMode);
+  const [entryFinished, setEntryFinished] = useState(initialMode !== null);
+  const finishEntry = useCallback(() => {
+    setEntryFinished(true);
+    requestAnimationFrame(() => document.getElementById("experience-main")?.focus({ preventScroll: true }));
+  }, []);
+  const changeMode = (next: Experience) => {
+    setMode(next);
+    window.history.replaceState(null, "", next === "quick" ? "/media-kit" : "/room");
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (entryFinished) document.getElementById("experience-main")?.focus({ preventScroll: true });
+    });
+  };
   const [scene, setScene] = useState<Scene>("quarto");
   const [queuedTarget, setQueuedTarget] = useState<NavTarget | null>(null);
   const [openNote, setOpenNote] = useState<"mural" | "relogio" | null>(null);
@@ -109,7 +94,11 @@ export default function Site() {
 
   return (
     <>
-      <QuickNav onNavigate={goTo} />
+      {!initialMode && <CrystalBallLoading onChoose={changeMode} onFinished={finishEntry} />}
+      <div id="experience-main" inert={!entryFinished} tabIndex={-1} style={{ outline: "none" }}>
+      {mode === "quick" && <QuickAccess onRoom={() => changeMode("room")} />}
+      {mode === "room" && <>
+      <QuickNav onNavigate={goTo} onQuickAccess={() => changeMode("quick")} />
 
       {scene === "quarto" && (
         <>
@@ -131,6 +120,8 @@ export default function Site() {
           onOpenFolderHandled={() => setOpenFolder(null)}
         />
       )}
+      </>}
+      </div>
     </>
   );
 }

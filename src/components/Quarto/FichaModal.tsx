@@ -168,6 +168,13 @@ export default function FichaModal({ onClosed }: { onClosed: () => void }) {
                 {TO_EMAIL}
               </a>
             </p>
+            <div className="ficha-modal__willow" aria-hidden="true">
+              <div className="ficha-modal__willow-image">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/images/editorial/jules-willow-still.webp" alt="" draggable={false} />
+              </div>
+              <span className="ficha-modal__willow-fragment" />
+            </div>
           </div>
 
           <form className="ficha-modal__form" onSubmit={handleSubmit}>

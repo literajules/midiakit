@@ -1,39 +1,12 @@
 "use client";
 
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { usePrefersReducedMotion } from "@/lib/motion";
+import { useLanguage } from "@/components/Language";
+import type { Experience } from "@/components/Site";
 import "./CrystalBallLoading.css";
 
-/**
- * Loading inicial — bola de cristal + contagem de 1 a 100 — como um
- * overlay de tela cheia (`position: fixed`) por cima do resto do site: o
- * quarto já está montado e visível por baixo desde o primeiro instante
- * (sem precisar de nenhum scroll, automático ou manual, pra "revelar"
- * nada) — essa tela só aparece/desaparece sozinha conforme o próprio
- * carregamento avança.
- *
- * Fases (controladas por estado, não por posição de rolagem):
- *  1. "contando" (0→100%) — só a contagem.
- *  2. "pronta" (`ready`) — contagem chegou a 100%, depois de um pequeno
- *     respiro.
- *  3. "saindo" (`leaving`) — clarão + boost de brilho na bola (mesmo
- *     tratamento visual de antes).
- *  4. "escondendo" (`hiding`) — a tela inteira esmaece (opacidade, CSS).
- *  5. "sumiu" (`gone`) — desmonta de vez (retorna `null`).
- *
- * `minDuration`: a contagem não "pisca" rápido demais numa conexão veloz
- * porque sempre conta em ~2,2s, independente de quão rápido a página
- * carregou de verdade.
- *
- * `prefers-reduced-motion`: pula a cerimônia inteira — a contagem já nasce
- * em 100% e a tela desmonta quase na hora, sem clarão/esmaecimento.
- *
- * Posições fixas (não aleatórias) nas estrelinhas de fundo: geradas em JS
- * com Math.random() dariam valores diferentes no servidor e no cliente
- * (mismatch de hidratação) — como são só "decoração", um punhado de
- * posições escolhidas à mão resolve sem esse risco.
- */
-
+// The crystal reveals the two navigation options instead of automatically entering the room.
 const TOTAL = 100;
 const TICK_MS = 22; // ~2.2s pra contar até 100 em condições normais
 
@@ -59,13 +32,17 @@ const STARS = [
   { top: "90%", left: "70%", delay: "0.5s", size: 2, threshold: 92 },
 ];
 
-export default function CrystalBallLoading() {
+export default function CrystalBallLoading({ onChoose, onFinished }: { onChoose: (mode: Experience) => void; onFinished: () => void }) {
+  const { t, language, setLanguage } = useLanguage();
+  const firstChoice = useRef<HTMLButtonElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
   const [count, setCount] = useState(reduced ? TOTAL : 0);
   const [ready, setReady] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [hiding, setHiding] = useState(false);
   const [gone, setGone] = useState(false);
+  const displayedCount = reduced ? TOTAL : count;
 
   useEffect(() => {
     if (reduced) return;
@@ -84,10 +61,10 @@ export default function CrystalBallLoading() {
   // pequeno respiro depois de chegar a 100% antes de disparar a saída — dá
   // tempo de ver a contagem "fechar" antes da tela começar a sair.
   useEffect(() => {
-    if (count < TOTAL || ready) return;
+    if (displayedCount < TOTAL || ready) return;
     const t = window.setTimeout(() => setReady(true), reduced ? 150 : 420);
     return () => window.clearTimeout(t);
-  }, [count, ready, reduced]);
+  }, [displayedCount, ready, reduced]);
 
   // trava a rolagem da PÁGINA enquanto a tela de loading ainda existir —
   // mesma técnica de SceneModal/CozyMapModal (trava + devolve exatamente
@@ -106,48 +83,67 @@ export default function CrystalBallLoading() {
     };
   }, [gone]);
 
-  // "pronta" → sai sozinha, sem gesto nenhum do visitante: clarão (`leaving`),
-  // depois esmaece por completo (`hiding`), depois desmonta (`gone`). Sob
-  // movimento reduzido, pula direto pra fora (sem clarão/esmaecimento).
   useEffect(() => {
-    if (!ready) return;
+    overlay.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (ready) firstChoice.current?.focus({ preventScroll: true });
+  }, [ready]);
+
+  const choose = (mode: Experience) => {
+    if (leaving || hiding || gone) return;
+    onChoose(mode);
     if (reduced) {
-      const t = window.setTimeout(() => setGone(true), 150);
-      return () => window.clearTimeout(t);
-    }
-    const t = window.setTimeout(() => setLeaving(true), 60);
-    return () => window.clearTimeout(t);
-  }, [ready, reduced]);
+      setGone(true);
+      onFinished();
+    } else setLeaving(true);
+  };
 
   useEffect(() => {
     if (!leaving) return;
-    const t = window.setTimeout(() => setHiding(true), 550);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => setHiding(true), 420);
+    return () => window.clearTimeout(timer);
   }, [leaving]);
 
   useEffect(() => {
     if (!hiding) return;
-    const t = window.setTimeout(() => setGone(true), 600);
-    return () => window.clearTimeout(t);
-  }, [hiding]);
+    const timer = window.setTimeout(() => {
+      setGone(true);
+      onFinished();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [hiding, onFinished]);
 
   // 0 → 1, usado pra "a bola reage ao progresso" (aura/brilho) — ver CSS
   // (--crystal-progress).
-  const progress = count / TOTAL;
+  const progress = displayedCount / TOTAL;
 
   if (gone) return null;
 
   return (
     <div
-      className={`crystal-loading${leaving ? " is-leaving" : ""}${hiding ? " is-hiding" : ""}`}
-      role="status"
-      aria-live="polite"
+      ref={overlay}
+      className={`crystal-loading${ready ? " is-ready" : ""}${leaving ? " is-leaving" : ""}${hiding ? " is-hiding" : ""}`}
+      role="dialog" aria-modal="true" aria-label={t("Escolha sua experiência", "Choose your experience")} tabIndex={-1}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const buttons = Array.from(overlay.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []);
+        if (!buttons.length) { event.preventDefault(); return; }
+        const first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && (document.activeElement === first || document.activeElement === overlay.current)) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first.focus();
+        }
+      }}
     >
+      <div className="crystal-loading__orbit-lines" aria-hidden="true"><i/><i/><i/></div>
+      <div className="crystal-loading__flicker-light" aria-hidden="true" />
       <div className="crystal-loading__stars" aria-hidden="true">
         {STARS.map((s, i) => (
           <span
             key={i}
-            className={`crystal-loading__star${count >= s.threshold ? " is-on" : ""}`}
+            className={`crystal-loading__star${displayedCount >= s.threshold ? " is-on" : ""}`}
             style={{ top: s.top, left: s.left, animationDelay: s.delay, width: s.size, height: s.size }}
           />
         ))}
@@ -180,13 +176,33 @@ export default function CrystalBallLoading() {
         <span className={`crystal-loading__flash${leaving ? " is-on" : ""}`} aria-hidden="true" />
       </div>
 
-      {/* some assim que chega a 100% (`ready`) — a partir daí a própria
-          tela já está saindo sozinha (clarão → esmaecer → desmontar),
-          sem precisar de nenhum convite/gesto do visitante. */}
-      <p className={`crystal-loading__count${ready ? " is-done" : ""}`}>
-        <span className="sr-only">Carregando, </span>
-        {count}%
-      </p>
+      {!ready ? (
+        <p className="crystal-loading__count" role="status">
+          <span className="sr-only">{t("Carregando, ", "Loading, ")}</span>{displayedCount}%
+        </p>
+      ) : (
+        <div className="crystal-choice">
+          <h1>{t("escolha sua experiência", "choose your experience")}</h1>
+          <div className="crystal-choice__grid">
+            <button ref={firstChoice} type="button" disabled={leaving} onClick={() => choose("room")}>
+              <span className="crystal-choice__icon" aria-hidden="true">✧</span>
+              <strong>The Cozy Room</strong>
+              <span>{t("Explore o meu universo interativo", "Explore my interactive world")}</span>
+              <i aria-hidden="true">→</i>
+            </button>
+            <button type="button" disabled={leaving} onClick={() => choose("quick")}>
+              <span className="crystal-choice__icon" aria-hidden="true">↗</span>
+              <strong>Quick Access</strong>
+              <span>{t("Mídia kit & portfólio", "Media kit & portfolio")}</span>
+              <i aria-hidden="true">→</i>
+            </button>
+          </div>
+          <div className="crystal-choice__language" role="group" aria-label={t("Idioma", "Language")}>
+            <button type="button" lang="pt-BR" aria-pressed={language === "pt"} onClick={() => setLanguage("pt")}>PT</button>
+            <button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>ENG</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
