@@ -43,10 +43,9 @@ function CampaignCard({ project, index, onSelect, t }: {
       {source && <video ref={player} src={source} muted loop playsInline preload="none" poster={poster}
         className={playing ? "is-playing" : ""} aria-hidden="true" tabIndex={-1}
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />}
-      <span className="editorial-kit__project-index" aria-hidden="true">{String(index+1).padStart(2,"0")}</span>
       <span className="editorial-kit__project-action" aria-hidden="true">↗</span>
     </span>
-    <span className="editorial-kit__project-label"><strong>{project.brand}</strong><span>{project.format ?? t("Campanha criativa", "Creative campaign")}</span></span>
+    <span className="editorial-kit__project-label"><strong>{project.brand}</strong><span>{project.format ?? t("Campanha", "Campaign")}</span></span>
   </button>;
 }
 
@@ -103,13 +102,9 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
 
       <div className="editorial-kit__main">
         <section className="editorial-kit__hero" aria-labelledby="kit-title">
-          <span className="editorial-kit__hero-stamp" aria-hidden="true">EST. 2026 • A CREATIVE DIARY •</span>
-          <span className="editorial-kit__hero-asterisk" aria-hidden="true">✳</span>
           <div className="editorial-kit__intro">
-            <p className="editorial-kit__eyebrow">JÚLIA GUYER · CREATIVE JOURNAL · VOL. 01</p>
             <h1 id="kit-title"><span>the art of</span><em>everyday living.</em></h1>
-            <div className="editorial-kit__handwriting" aria-hidden="true">an archive of ideas, images &amp; little joys</div>
-            <p className="editorial-kit__intro-text">{t("Uma coleção de ideias, campanhas e histórias sobre encontrar beleza nos detalhes do cotidiano.", "A collection of ideas, campaigns and stories about finding beauty in everyday details.")}</p>
+            <p className="editorial-kit__intro-text">{t("Criatividade, lifestyle & histórias para contar.", "Creativity, lifestyle & stories worth telling.")}</p>
             <div className="editorial-kit__hero-actions">
               <button type="button" onClick={() => setContact(true)}>{t("Entre em contato", "Get in touch")} <span aria-hidden="true">↗</span></button>
               <a href="#portfolio">{t("Ver trabalhos", "View work")} <span aria-hidden="true">↓</span></a>
@@ -118,14 +113,9 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           <figure className="editorial-kit__portrait">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/images/desktop/about/about-selfie.webp" alt="Júlia Guyer" fetchPriority="high" />
-            <figcaption>hello, i'm jules ♡</figcaption>
           </figure>
-          <span className="editorial-kit__hero-doodle" aria-hidden="true">✧</span>
         </section>
 
-        <div className="editorial-kit__chapter-band" aria-hidden="true">
-          <span>beauty in the everyday</span><b>✳</b><span>creativity in the details</span><b>✳</b><span>beauty in the everyday</span>
-        </div>
         <section id="metrics" className="editorial-kit__section editorial-kit__section--metrics" data-reveal>
           <div className="editorial-kit__section-head">
             <h2>{t("a história em", "the story in")} <em>{t("números.", "numbers.")}</em></h2>
@@ -139,7 +129,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         </section>
 
         <section id="audience" className="editorial-kit__section editorial-kit__audience" data-reveal>
-          <div className="editorial-kit__section-head"><h2>{t("quem está", "who's")} <em>{t("por aqui.", "here.")}</em></h2><span className="editorial-kit__section-note">{t("pessoas, histórias & conexões", "people, stories & connections")}</span></div>
+          <div className="editorial-kit__section-head"><h2>{t("quem está", "who's")} <em>{t("por aqui.", "here.")}</em></h2></div>
           <div className="editorial-kit__audience-grid">
             {audience.map((field, i) => <div key={field.label} className="editorial-kit__audience-item">
               <span>{field.label}</span><strong>{field.value}</strong>
@@ -150,14 +140,8 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         </section>
 
         <section id="portfolio" className="editorial-kit__section editorial-kit__section--portfolio" data-reveal>
-          <div className="editorial-kit__portfolio-ornament" aria-hidden="true">✳</div>
           <div className="editorial-kit__portfolio-heading">
-            <div className="editorial-kit__section-head">
-              <p className="editorial-kit__eyebrow">CHAPTER 02 / CREATIVE ARCHIVE</p>
-              <span>01—{String(projects.length).padStart(2,"0")} · BRAND STORIES</span>
-            </div>
             <h2><span>the</span> <em>jules edit.</em></h2>
-            <p>{t("Um arquivo de campanhas, ideias que ganharam vida e encontros criativos.", "An archive of campaigns, ideas brought to life and creative collaborations.")}</p>
           </div>
           <div className="editorial-kit__work-grid">
             {(showAll ? projects : projects.slice(0, 6)).map((project, index) => (
@@ -196,13 +180,10 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
               <button type="button" onClick={() => setContact(true)}>{t("Solicitar proposta", "Request a proposal")} ↗</button>
             </article>)}
           </div>
-          <p className="editorial-kit__scope">{t("Escopo, quantidades, prazos e direitos de uso definidos em proposta.", "Scope, quantities, timelines and usage rights are agreed in the proposal.")}</p>
         </section>
 
         <footer id="contact" className="editorial-kit__contact" data-reveal>
-          <span className="editorial-kit__contact-ornament" aria-hidden="true">✳</span>
           <div>
-            <p className="editorial-kit__eyebrow">{t("CONTATO", "CONTACT")}</p>
             <h2>{t("de uma ideia", "from an idea")} <em>{t("a uma história.", "to a story.")}</em></h2>
             <a href="mailto:literajules@gmail.com">literajules@gmail.com</a>
           </div>
