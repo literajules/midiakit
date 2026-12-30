@@ -168,6 +168,13 @@ export default function FichaModal({ onClosed }: { onClosed: () => void }) {
                 {TO_EMAIL}
               </a>
             </p>
+            <div className="ficha-modal__willow" aria-hidden="true">
+              <picture className="ficha-modal__willow-image">
+                <source media="(prefers-reduced-motion: reduce)" srcSet="https://jules-studio.floot.app/_cdn/static/f9d53186-6430-4b31-a713-3a83efb2b8e9-willow-digital-loop.gif" />
+                <img src="https://jules-studio.floot.app/_cdn/static/6a791313-7e1b-4fdd-aea3-91105a34242b-willow-digital-animated.webp" alt="" draggable={false} />
+              </picture>
+              <span className="ficha-modal__willow-fragment" />
+            </div>
           </div>
 
           <form className="ficha-modal__form" onSubmit={handleSubmit}>
