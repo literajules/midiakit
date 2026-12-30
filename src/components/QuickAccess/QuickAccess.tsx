@@ -30,7 +30,7 @@ function CampaignCard({ project, index, onSelect, t }: {
     if (video) { video.pause(); try { video.currentTime = 0; } catch {} }
     setPlaying(false);
   };
-  return <button type="button" className={"editorial-kit__project editorial-kit__project--" + (index % 6)}
+  return <button type="button" data-reveal-item className={"editorial-kit__project editorial-kit__project--" + (index % 6)}
     onClick={onSelect}
     onMouseEnter={start}
     onMouseLeave={stop}
@@ -66,7 +66,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
   const [contact, setContact] = useState(false);
   const [showAll, setShowAll] = useState(false);
   useEffect(() => {
-    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".editorial-kit [data-reveal]"));
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(".editorial-kit [data-reveal], .editorial-kit [data-reveal-item]"));
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       nodes.forEach((node) => node.classList.add("is-visible"));
       return;
