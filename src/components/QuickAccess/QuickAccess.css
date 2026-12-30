@@ -860,3 +860,17 @@
 @media(prefers-reduced-motion:reduce){
   .editorial-kit__lace-accent,.editorial-kit__botanical-accent{transition:none!important;transform:none!important}
 }
+
+/* One ornamental, supplied gold frame: transparent white through multiply blending. */
+.editorial-kit__project--featured .editorial-kit__project-cover::before{
+  content:"";position:absolute;z-index:3;inset:0;pointer-events:none;
+  background:url("/images/editorial/jules-gold-frame.webp") center/100% 100% no-repeat;
+  mix-blend-mode:multiply;opacity:.45;
+}
+.editorial-kit-case__videos video{
+  width:min(215px,100%);max-height:55dvh;border-radius:2px;
+}
+@media(max-width:600px){
+  .editorial-kit-case__videos video{width:min(185px,100%);max-height:47dvh}
+  .editorial-kit__project--featured .editorial-kit__project-cover::before{opacity:.28}
+}
