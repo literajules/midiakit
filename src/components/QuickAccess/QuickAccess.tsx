@@ -7,6 +7,7 @@ import { visibleProjects, type ProjectCase } from "@/components/CozyCorner/Deskt
 import type { OfferType } from "@/components/QuickNav/QuickNav";
 import FichaModal from "@/components/Quarto/FichaModal";
 import SceneModal from "@/components/SceneModal/SceneModal";
+import FloatingStatOrbs from "./FloatingStatOrbs";
 import "./QuickAccess.css";
 
 const projects = visibleProjects.filter((project) => Boolean(project.brand));
@@ -314,6 +315,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         </section>
 
         <section id="metrics" className="editorial-kit__section editorial-kit__results" data-reveal>
+          <FloatingStatOrbs />
           <div className="editorial-kit__section-head">
             <div>
               <p className="editorial-kit__kicker">02 / {t("Resultados", "Results")}</p>
