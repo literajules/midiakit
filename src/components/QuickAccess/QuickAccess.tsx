@@ -142,6 +142,10 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         <section id="portfolio" className="editorial-kit__section editorial-kit__section--portfolio" data-reveal>
           <div className="editorial-kit__portfolio-heading">
             <h2><span>the</span> <em>jules edit.</em></h2>
+            <span className="editorial-kit__glitch-mark" aria-hidden="true">
+              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--base" />
+              <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--fragment" />
+            </span>
           </div>
           <div className="editorial-kit__work-grid">
             {(showAll ? projects : projects.slice(0, 6)).map((project, index) => (
