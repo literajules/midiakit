@@ -113,13 +113,13 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
           <figure className="editorial-kit__portrait">
             <span className="editorial-kit__portrait-paper" aria-hidden="true" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://jules-studio.floot.app/_cdn/static/20b60dba-e77c-40b3-b768-95356382ea04-jules-hero-portrait.webp" alt="Retrato de Júlia Guyer" fetchPriority="high" />
+            <img src="/images/editorial/jules-hero-portrait.webp" alt="Retrato de Júlia Guyer" fetchPriority="high" />
           </figure>
         </section>
 
         <section id="portfolio" className="editorial-kit__section editorial-kit__section--portfolio" data-reveal>
           <div className="editorial-kit__portfolio-heading">
-            <span className="editorial-kit__lace-accent" aria-hidden="true" />
+            <img className="editorial-kit__lace-accent" src="/images/editorial/jules-lace.webp" alt="" aria-hidden="true" loading="lazy" />
             <h2><span>the</span> <em>jules edit.</em></h2>
             <span className="editorial-kit__glitch-mark" aria-hidden="true">
               <span className="editorial-kit__glitch-layer editorial-kit__glitch-layer--base" />
@@ -160,7 +160,7 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         </section>
 
         <section id="brands" className="editorial-kit__section editorial-kit__section--brands" data-reveal>
-          <span className="editorial-kit__botanical-accent" aria-hidden="true" />
+          <img className="editorial-kit__botanical-accent" src="/images/editorial/jules-vines.webp" alt="" aria-hidden="true" loading="lazy" />
           <div className="editorial-kit__section-head"><h2>{t("algumas histórias", "some stories")} <em>{t("compartilhadas.", "shared.")}</em></h2></div>
           <div className="editorial-kit__brands">
             {projects.map((project) => <button type="button" className="editorial-kit__brand" key={project.id} aria-label={t("Ver campanha: ", "View campaign: ") + project.brand} onClick={() => setSelected(project)}>
