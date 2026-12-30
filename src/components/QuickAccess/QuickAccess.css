@@ -608,3 +608,214 @@
   .editorial-kit__brands-group[aria-hidden="true"]{display:none}
   .editorial-kit [data-reveal],.editorial-kit [data-reveal-item]{opacity:1!important;transform:none!important}
 }
+
+
+/* 2026 · EDITORIAL REFINEMENT
+   Prioritize content and rhythm: no ornamental photo frame, no squared-off
+   chart cards, circular logo system and one concise collaboration selector. */
+
+/* Hero image and provisional, functional portfolio heading. */
+.editorial-kit__hero h1{font-size:clamp(4.2rem,7.1vw,7.4rem);line-height:.91;letter-spacing:-.055em}
+.editorial-kit__hero h1 em{line-height:.9}
+.editorial-kit__portrait{
+  border:0;box-shadow:none;padding:0;transform:none;max-height:535px;
+  background:transparent;aspect-ratio:3/4;
+}
+.editorial-kit__portrait::after,
+.editorial-kit__portrait figcaption{display:none}
+.editorial-kit__portrait img{object-fit:cover;object-position:50% 38%}
+.editorial-kit__portfolio .editorial-kit__section-head{align-items:end}
+.editorial-kit__portfolio .editorial-kit__section-aside{
+  font:italic 500 clamp(1.15rem,1.6vw,1.5rem)/1.16 var(--font-cormorant),Georgia,serif;
+  color:#785660;letter-spacing:-.01em;max-width:245px;
+}
+
+/* Scattered editorial numerals, not three boxed metrics.
+   The numbers are the visual language, backed by a quiet elliptical wash. */
+.editorial-kit__results{isolation:isolate}
+.editorial-kit__results::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  top:15%;left:-16%;height:75%;width:65%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(225,188,196,.26),rgba(225,188,196,0) 70%);
+}
+.editorial-kit__results-layout{
+  display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);
+  gap:clamp(40px,7vw,105px);align-items:center
+}
+.editorial-kit__result-headlines{
+  display:flex;flex-direction:column;gap:45px;position:relative;
+}
+.editorial-kit__hero-stat{
+  border:0;padding:0;display:flex;flex-direction:column;align-items:flex-start;
+  position:relative;
+}
+.editorial-kit__hero-stat + .editorial-kit__hero-stat{
+  margin-left:clamp(26px,7vw,115px);
+}
+.editorial-kit__hero-stat:first-child::after{
+  content:"";width:clamp(74px,10vw,125px);height:1px;background:#b98192;
+  position:absolute;bottom:-23px;left:0;transform:rotate(-12deg);
+}
+.editorial-kit__hero-stat strong{
+  font-size:clamp(3.6rem,6.3vw,6.7rem);
+  letter-spacing:-.05em;line-height:.89;white-space:nowrap;
+  margin:4px 0 11px;
+}
+.editorial-kit__hero-stat > span{font-size:13px;font-weight:600;line-height:1.4}
+.editorial-kit__performance{
+  background:transparent;border:0;padding:10px 0 0;border-radius:0;
+}
+.editorial-kit__performance h3{
+  font-size:clamp(2rem,3vw,3rem);margin-bottom:10px;
+}
+.editorial-kit__performance > p{margin:0 0 29px}
+.editorial-kit__performance-row{margin-bottom:26px}
+.editorial-kit__performance-track{height:8px;background:#ebdedb}
+.editorial-kit__performance-row > div:first-child{margin-bottom:12px}
+.editorial-kit__unique-reach{
+  position:relative;gap:7px 16px;margin-top:34px;padding-top:21px;
+  border-top:1px solid #d5bdc1
+}
+.editorial-kit__unique-reach strong{
+  font-size:clamp(2.6rem,3.4vw,3.8rem)
+}
+.editorial-kit__unique-reach small{margin-top:4px}
+
+/* Unframed circular brand marks, with no captions.
+   The yellow vertical Maracugina artwork is cropped to its central wordmark. */
+.editorial-kit__brands-viewport{
+  mask-image:linear-gradient(to right,transparent,black 4%,black 96%,transparent);
+  -webkit-mask-image:linear-gradient(to right,transparent,black 4%,black 96%,transparent);
+}
+.editorial-kit__brand{
+  padding:13px 15px;min-height:130px;
+  width:142px;flex:0 0 142px;
+  display:grid;place-items:center;gap:0;
+}
+.editorial-kit__brand > span:last-child,
+.editorial-kit__brand > .editorial-kit__logo-wrap {
+  display:grid;place-items:center;
+  width:112px;height:112px;padding:14px;min-height:unset;
+  border:1px solid rgba(100,40,60,.11);
+  border-radius:50%;background:#fffdf9;
+  overflow:hidden;transition:background .25s,transform .35s,border-color .25s;
+}
+.editorial-kit__brand:hover > .editorial-kit__logo-wrap{
+  transform:scale(1.055);background:#f6e9e8;border-color:#d2a6b1;
+}
+.editorial-kit__logo-wrap img{
+  display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;
+}
+.editorial-kit__logo-wrap.is-maracugina{
+  padding:0;overflow:hidden;background:#fbe134
+}
+.editorial-kit__logo-wrap.is-maracugina img{
+  width:100%;height:100%;max-width:none;max-height:none;
+  object-fit:cover;object-position:50% 50%;transform:scale(1.07);
+}
+
+/* Clarity over catalog complexity: concise skills and toggleable formats. */
+.editorial-kit__formats{
+  padding:clamp(80px,10vw,132px) 0;
+  background:linear-gradient(145deg,#f8f3ec 0%,#f5eae8 55%,#f8f3ec 100%);
+}
+.editorial-kit__formats .editorial-kit__section-head{margin-bottom:45px}
+.editorial-kit__services{
+  display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  gap:clamp(35px,7vw,100px);
+  align-items:start
+}
+.editorial-kit__services-intro{max-width:405px}
+.editorial-kit__skills{
+  display:flex;flex-direction:column;margin:6px 0 22px;
+  border-top:1px solid rgba(100,40,60,.2)
+}
+.editorial-kit__skills span{
+  display:block;padding:13px 0;border-bottom:1px solid rgba(100,40,60,.2);
+  color:var(--kit-wine);
+  font:500 clamp(1.8rem,2.6vw,2.55rem)/.98 var(--font-cormorant),Georgia,serif;
+  letter-spacing:-.025em;
+}
+.editorial-kit__services-note{
+  margin:16px 0 0;color:#746267;
+  font-size:13px;line-height:1.6;max-width:320px
+}
+.editorial-kit__offers-head{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.editorial-kit__offers-head .editorial-kit__small-title{margin:0}
+.editorial-kit__offer-description{
+  margin:16px 0 23px;color:#7a676f;font-size:12px
+}
+.editorial-kit__service-tags{
+  display:flex;flex-wrap:wrap;align-content:flex-start;
+  list-style:none;margin:0;padding:0;gap:10px;
+  animation:editorial-services-in .38s ease both
+}
+.editorial-kit__service-tags li{
+  border:1px solid #d7b8c1;border-radius:100px;
+  background:#fffaf7;color:#644554;
+  padding:11px 16px;font-size:12px;line-height:1.25;
+  transition:background .2s,border-color .2s,transform .2s
+}
+.editorial-kit__service-tags li:hover{
+  transform:translateY(-2px);background:#efdcdf;border-color:#b88293
+}
+@keyframes editorial-services-in{
+  from{opacity:.3;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}
+}
+.editorial-kit__services-invite{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:20px 45px;margin-top:clamp(35px,6vw,70px);
+  padding:28px 0;border-top:1px solid #d7b8c1;
+}
+.editorial-kit__services-invite p{
+  max-width:590px;margin:0;color:#68565e;
+  font-size:clamp(13px,1.3vw,15px);line-height:1.65
+}
+.editorial-kit__services-invite button{
+  display:flex;align-items:center;justify-content:space-between;
+  min-width:185px;gap:26px;
+  border:1px solid var(--kit-wine);border-radius:50px;
+  background:var(--kit-wine);color:#fff7f3;
+  padding:14px 18px;font-size:12px;font-weight:650;
+  transition:background .25s,transform .25s;
+}
+.editorial-kit__services-invite button:hover{
+  background:var(--kit-wine-dark);transform:translateY(-2px)
+}
+@media(max-width:850px){
+  .editorial-kit__results-layout{grid-template-columns:1fr;gap:38px}
+  .editorial-kit__result-headlines{
+    display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start
+  }
+  .editorial-kit__hero-stat + .editorial-kit__hero-stat{margin:0}
+  .editorial-kit__hero-stat:first-child::after{display:none}
+  .editorial-kit__services{grid-template-columns:1fr;gap:32px}
+  .editorial-kit__services-intro{max-width:none}
+}
+@media(max-width:650px){
+  .editorial-kit__hero h1{font-size:clamp(3.7rem,12.2vw,6.1rem)}
+  .editorial-kit__portrait{width:min(76%,320px);max-height:none;box-shadow:none}
+  .editorial-kit__portfolio .editorial-kit__section-aside{
+    margin-top:17px;max-width:360px;font-size:1.4rem
+  }
+  .editorial-kit__results-layout{gap:40px}
+  .editorial-kit__result-headlines{gap:12px}
+  .editorial-kit__hero-stat strong{font-size:clamp(3rem,9.7vw,4.5rem)}
+  .editorial-kit__performance{padding:0}
+  .editorial-kit__brand{flex-basis:115px;width:115px;padding:8px}
+  .editorial-kit__brand > span:last-child,
+  .editorial-kit__brand > .editorial-kit__logo-wrap{
+    width:93px;height:93px;padding:12px
+  }
+  .editorial-kit__logo-wrap.is-maracugina{padding:0}
+  .editorial-kit__services-invite{flex-direction:column;align-items:flex-start}
+  .editorial-kit__services-invite button{width:100%}
+  .editorial-kit__skills span{font-size:2rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .editorial-kit__service-tags{animation:none;transform:none}
+  .editorial-kit__service-tags li{transition:none;transform:none}
+}
