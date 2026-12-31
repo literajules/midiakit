@@ -121,6 +121,15 @@
   user-select: none;
 }
 
+.browser-view__pinterest {
+  display: block;
+  overflow: hidden;
+}
+
+.browser-view__pinterest .browser-view__screenshot {
+  margin-top: -3.07%;
+}
+
 .browser-view__article {
   display: flex;
   align-items: center;

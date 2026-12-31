@@ -1,234 +1,263 @@
 "use client";
 
 import { useEffect, useRef, type CSSProperties } from "react";
+import { useLanguage } from "@/components/Language";
 
-type Orb = {
-  x: number;
-  y: number;
-  size: number;
-  tone: "rose" | "wine" | "pearl";
-};
+type Metric = { value: string; label: string };
 
-const ORBS: Orb[] = [
-  { x: .035, y: .57, size: 54, tone: "rose" },
-  { x: .19, y: .85, size: 32, tone: "pearl" },
-  { x: .36, y: .08, size: 39, tone: "wine" },
-  { x: .53, y: .78, size: 68, tone: "rose" },
-  { x: .72, y: .16, size: 27, tone: "pearl" },
-  { x: .91, y: .65, size: 51, tone: "wine" },
-  { x: .97, y: .13, size: 25, tone: "rose" },
-];
-
-type PhysicalOrb = {
+type Sphere = {
   element: HTMLButtonElement;
+  radius: number;
+  homeX: number;
+  homeY: number;
   x: number;
   y: number;
   vx: number;
   vy: number;
-  moved: boolean;
-  dragPointer: number | null;
-  lastClientX: number;
-  lastClientY: number;
-  lastTime: number;
+  pointer: { id: number; x: number; y: number; time: number } | null;
 };
 
-const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
+const accents = [
+  { size: "42px", x: 0.015, y: 0.67, tone: "rose" },
+  { size: "28px", x: 0.31, y: 0.15, tone: "pearl" },
+  { size: "48px", x: 0.67, y: 0.82, tone: "rose" },
+  { size: "24px", x: 0.98, y: 0.12, tone: "pearl" },
+];
 
-/**
- * A tiny interactive layer, intentionally independent of the metric data.
- * The spheres bob subtly, can be dragged or flicked, and bounce inside this
- * section. All motion is transform-only; nothing in React rerenders per frame.
- */
-export default function FloatingStatOrbs() {
-  const area = useRef<HTMLDivElement>(null);
-  const nodes = useRef<(HTMLButtonElement | null)[]>([]);
+const nudges: Record<string, [number, number]> = {
+  ArrowUp: [0, -18], ArrowDown: [0, 18], ArrowLeft: [-18, 0], ArrowRight: [18, 0],
+};
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+export default function FloatingStatOrbs({ metrics }: { metrics: [Metric, Metric, Metric] }) {
+  const { t } = useLanguage();
+  const field = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = area.current;
+    const root = field.current;
     if (!root) return;
 
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const spheres: Sphere[] = Array.from(root.querySelectorAll("button"), (element) => ({
+      element, radius: 0, homeX: 0, homeY: 0, x: 0, y: 0, vx: 0, vy: 0, pointer: null,
+    }));
     let width = 0;
     let height = 0;
     let frame = 0;
-    let previous = 0;
+    let lastFrame = 0;
+    let visible = false;
 
-    const balls: PhysicalOrb[] = ORBS.flatMap((_, index) => {
-      const element = nodes.current[index];
-      return element ? [{
-        element, x: 0, y: 0, vx: 0, vy: 0, moved: false,
-        dragPointer: null, lastClientX: 0, lastClientY: 0, lastTime: 0,
-      }] : [];
-    });
+    const keepInside = (sphere: Sphere) => {
+      const { radius } = sphere;
+      const x = clamp(sphere.x, radius, width - radius);
+      const y = clamp(sphere.y, radius, height - radius);
+      if (sphere.x !== x) sphere.vx *= -0.44;
+      if (sphere.y !== y) sphere.vy *= -0.44;
+      sphere.x = x;
+      sphere.y = y;
+    };
 
-    const limits = (b: PhysicalOrb) => ({
-      x: Math.max(0, width - b.element.offsetWidth),
-      y: Math.max(0, height - b.element.offsetHeight),
-    });
-
-    const render = (b: PhysicalOrb) => {
-      b.element.style.transform = "translate3d(" + b.x.toFixed(2) + "px, " + b.y.toFixed(2) + "px, 0)";
+    const draw = () => {
+      for (const sphere of spheres) {
+        const x = sphere.x - sphere.homeX;
+        const y = sphere.y - sphere.homeY;
+        sphere.element.style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+      }
     };
 
     const measure = () => {
       width = root.clientWidth;
       height = root.clientHeight;
-      balls.forEach((b, index) => {
-        const max = limits(b);
-        if (!b.moved) {
-          b.x = Math.round(max.x * ORBS[index].x);
-          b.y = Math.round(max.y * ORBS[index].y);
-        } else {
-          b.x = clamp(b.x, 0, max.x);
-          b.y = clamp(b.y, 0, max.y);
-        }
-        render(b);
-      });
+      for (const sphere of spheres) {
+        const radius = sphere.element.offsetWidth / 2;
+        const homeX = sphere.element.offsetLeft + radius;
+        const homeY = sphere.element.offsetTop + radius;
+        sphere.x += homeX - sphere.homeX;
+        sphere.y += homeY - sphere.homeY;
+        sphere.radius = radius;
+        sphere.homeX = homeX;
+        sphere.homeY = homeY;
+        keepInside(sphere);
+      }
+      draw();
     };
 
-    const animate = (now: number) => {
-      frame = 0;
-      if (prefersReducedMotion.matches) return;
-      const seconds = Math.min(Math.max((now - (previous || now)) / 1000, .001), .035);
-      previous = now;
-      let needsMore = false;
+    const collide = () => {
+      // Two passes soften pileups along the walls, especially on narrow screens.
+      for (let pass = 0; pass < 2; pass++) {
+        for (const [index, a] of spheres.entries()) {
+          for (let next = index + 1; next < spheres.length; next++) {
+            const b = spheres[next];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distance = Math.hypot(dx, dy);
+            const overlap = a.radius + b.radius + 3 - distance;
+            if (overlap <= 0) continue;
 
-      balls.forEach((b) => {
-        if (b.dragPointer !== null) return;
-        if (Math.abs(b.vx) < 7 && Math.abs(b.vy) < 7) {
-          b.vx = 0;
-          b.vy = 0;
-          return;
+            const nx = distance ? dx / distance : 1;
+            const ny = distance ? dy / distance : 0;
+            const wa = a.pointer ? 0 : 1 / a.radius;
+            const wb = b.pointer ? 0 : 1 / b.radius;
+            const total = wa + wb;
+            if (!total) continue;
+
+            const closingSpeed = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+            const impulse = Math.max(0, closingSpeed) * 1.32 / total;
+            a.x -= nx * overlap * wa / total;
+            a.y -= ny * overlap * wa / total;
+            b.x += nx * overlap * wb / total;
+            b.y += ny * overlap * wb / total;
+            a.vx -= nx * impulse * wa;
+            a.vy -= ny * impulse * wa;
+            b.vx += nx * impulse * wb;
+            b.vy += ny * impulse * wb;
+          }
         }
-        const limit = limits(b);
-        b.x += b.vx * seconds;
-        b.y += b.vy * seconds;
-        const bounce = .64;
-        if (b.x < 0) { b.x = 0; b.vx = Math.abs(b.vx) * bounce; }
-        if (b.x > limit.x) { b.x = limit.x; b.vx = -Math.abs(b.vx) * bounce; }
-        if (b.y < 0) { b.y = 0; b.vy = Math.abs(b.vy) * bounce; }
-        if (b.y > limit.y) { b.y = limit.y; b.vy = -Math.abs(b.vy) * bounce; }
-        const friction = Math.pow(.976, seconds * 60);
-        b.vx *= friction;
-        b.vy *= friction;
-        render(b);
-        needsMore = true;
-      });
-
-      if (needsMore) frame = window.requestAnimationFrame(animate);
-    };
-
-    const startMotion = () => {
-      if (prefersReducedMotion.matches) return;
-      if (!frame) {
-        previous = 0;
-        frame = window.requestAnimationFrame(animate);
+        spheres.forEach(keepInside);
       }
     };
 
-    const teardown: Array<() => void> = [];
+    const tick = (now: number) => {
+      const dt = Math.min((now - (lastFrame || now)) / 1000, 0.032);
+      lastFrame = now;
+      const damp = Math.exp(-2.1 * dt);
 
-    balls.forEach((b, index) => {
-      const el = b.element;
+      spheres.forEach((sphere, index) => {
+        if (sphere.pointer) return;
+        const phase = now / 1250 + index * 1.9;
+        const driftX = Math.cos(phase * 0.78) * 12;
+        const driftY = Math.sin(phase) * 13;
+        sphere.vx = (sphere.vx + (sphere.homeX + driftX - sphere.x) * 2.35 * dt) * damp;
+        sphere.vy = (sphere.vy + (sphere.homeY + driftY - sphere.y) * 2.35 * dt) * damp;
+        sphere.x += sphere.vx * dt;
+        sphere.y += sphere.vy * dt;
+      });
 
-      const down = (event: PointerEvent) => {
-        if (event.button !== 0 && event.pointerType === "mouse") return;
-        if (b.dragPointer !== null) return;
-        b.dragPointer = event.pointerId;
-        b.vx = 0; b.vy = 0;
-        b.lastClientX = event.clientX;
-        b.lastClientY = event.clientY;
-        b.lastTime = event.timeStamp;
-        b.moved = true;
-        el.classList.add("is-dragging");
-        el.setPointerCapture(event.pointerId);
-        event.preventDefault();
-      };
+      collide();
+      draw();
+      frame = window.requestAnimationFrame(tick);
+    };
 
-      const move = (event: PointerEvent) => {
-        if (event.pointerId !== b.dragPointer) return;
-        const dx = event.clientX - b.lastClientX;
-        const dy = event.clientY - b.lastClientY;
-        const dt = Math.max(8, event.timeStamp - b.lastTime);
-        const limit = limits(b);
-        b.x = clamp(b.x + dx, 0, limit.x);
-        b.y = clamp(b.y + dy, 0, limit.y);
-        b.vx = .4 * b.vx + .6 * clamp(dx / dt * 1000, -1600, 1600);
-        b.vy = .4 * b.vy + .6 * clamp(dy / dt * 1000, -1600, 1600);
-        b.lastClientX = event.clientX;
-        b.lastClientY = event.clientY;
-        b.lastTime = event.timeStamp;
-        render(b);
-      };
+    const syncAnimation = () => {
+      const animate = visible && !document.hidden && !motion.matches;
+      if (animate && !frame) {
+        lastFrame = 0;
+        frame = window.requestAnimationFrame(tick);
+      } else if (!animate && frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    };
 
-      const up = (event: PointerEvent) => {
-        if (event.pointerId !== b.dragPointer) return;
-        b.dragPointer = null;
-        el.classList.remove("is-dragging");
-        if (el.hasPointerCapture(event.pointerId)) el.releasePointerCapture(event.pointerId);
-        if (prefersReducedMotion.matches) { b.vx = 0; b.vy = 0; }
-        else startMotion();
-      };
+    const listeners = new AbortController();
+    const options = { signal: listeners.signal };
+    spheres.forEach((sphere, index) => {
+      const { element } = sphere;
 
-      const keydown = (event: KeyboardEvent) => {
-        const steps: Record<string, [number, number]> = {
-          ArrowUp: [0, -22],
-          ArrowDown: [0, 22],
-          ArrowLeft: [-22, 0],
-          ArrowRight: [22, 0],
-        };
-        const delta = steps[event.key];
-        if (delta) {
-          event.preventDefault();
-          const max = limits(b);
-          b.x = clamp(b.x + delta[0], 0, max.x);
-          b.y = clamp(b.y + delta[1], 0, max.y);
-          b.moved = true;
-          b.vx = 0; b.vy = 0;
-          render(b);
-        } else if (event.key === " " || event.key === "Enter") {
-          event.preventDefault();
-          b.vx = index % 2 ? -370 : 370;
-          b.vy = -220;
-          b.moved = true;
-          startMotion();
+      element.addEventListener("pointerdown", (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        sphere.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+        sphere.vx = 0;
+        sphere.vy = 0;
+        element.setPointerCapture(event.pointerId);
+        element.classList.add("is-dragging");
+      }, options);
+
+      element.addEventListener("pointermove", (event) => {
+        const pointer = sphere.pointer;
+        if (pointer?.id !== event.pointerId) return;
+        const dx = event.clientX - pointer.x;
+        const dy = event.clientY - pointer.y;
+        const dt = Math.max(8, event.timeStamp - pointer.time) / 1000;
+        sphere.x += dx;
+        sphere.y += dy;
+        sphere.vx = motion.matches ? 0 : 0.25 * sphere.vx + 0.75 * clamp(dx / dt, -780, 780);
+        sphere.vy = motion.matches ? 0 : 0.25 * sphere.vy + 0.75 * clamp(dy / dt, -780, 780);
+        keepInside(sphere);
+        sphere.pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp };
+        collide();
+        draw();
+      }, options);
+
+      const release = (event: PointerEvent) => {
+        const pointer = sphere.pointer;
+        if (pointer?.id !== event.pointerId) return;
+        sphere.pointer = null;
+        element.classList.remove("is-dragging");
+        if (event.type !== "pointerup" || event.timeStamp - pointer.time > 95 || motion.matches) {
+          sphere.vx = 0;
+          sphere.vy = 0;
         }
       };
+      element.addEventListener("pointerup", release, options);
+      element.addEventListener("pointercancel", release, options);
+      element.addEventListener("lostpointercapture", release, options);
 
-      el.addEventListener("pointerdown", down);
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerup", up);
-      el.addEventListener("pointercancel", up);
-      el.addEventListener("keydown", keydown);
-      teardown.push(() => {
-        el.removeEventListener("pointerdown", down);
-        el.removeEventListener("pointermove", move);
-        el.removeEventListener("pointerup", up);
-        el.removeEventListener("pointercancel", up);
-        el.removeEventListener("keydown", keydown);
-      });
+      element.addEventListener("keydown", (event) => {
+        if (sphere.pointer) return;
+        const nudge = nudges[event.key];
+        if (nudge) {
+          event.preventDefault();
+          sphere.x += nudge[0];
+          sphere.y += nudge[1];
+          sphere.vx = 0;
+          sphere.vy = 0;
+          collide();
+          draw();
+        }
+      }, options);
+
+      element.addEventListener("click", (event) => {
+        if (event.detail !== 0 || motion.matches) return;
+        sphere.vx = index % 2 ? -270 : 270;
+        sphere.vy = -270;
+      }, options);
     });
 
-    const observer = new ResizeObserver(measure);
-    observer.observe(root);
+    const resize = new ResizeObserver(measure);
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncAnimation();
+    });
+    resize.observe(root);
+    intersection.observe(root);
+    motion.addEventListener("change", syncAnimation, options);
+    document.addEventListener("visibilitychange", syncAnimation, options);
     measure();
+
     return () => {
-      observer.disconnect();
-      teardown.forEach((cleanup) => cleanup());
-      if (frame) window.cancelAnimationFrame(frame);
+      listeners.abort();
+      resize.disconnect();
+      intersection.disconnect();
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
+  const instructions = t("Arraste ou mova com as setas", "Drag or move with the arrow keys");
+
   return (
-    <div ref={area} className="editorial-kit__orb-field" aria-label="Bolhas interativas" >
-      {ORBS.map((orb, index) => (
+    <div ref={field} className="editorial-kit__orb-field">
+      {metrics.map(({ value, label }, index) => (
         <button
           key={index}
-          ref={(element) => { nodes.current[index] = element; }}
           type="button"
-          className={"editorial-kit__orb editorial-kit__orb--" + orb.tone}
-          style={{ "--orb-diameter": orb.size + "px", "--orb-index": index } as CSSProperties}
-          aria-label={"Bolha " + (index + 1) + ": arraste, use as setas ou pressione Enter para lançar"}
+          className="editorial-kit__orb editorial-kit__orb--metric"
+          aria-label={`${value} ${label}. ${instructions}`}
+        >
+          <span className="editorial-kit__orb-interior">
+            <strong>{value}</strong>
+            <span>{label}</span>
+          </span>
+        </button>
+      ))}
+      {accents.map(({ size, x, y, tone }, index) => (
+        <button
+          key={index}
+          type="button"
+          className={`editorial-kit__orb editorial-kit__orb--accent editorial-kit__orb--${tone}`}
+          style={{ "--orb-size": size, "--orb-x": x, "--orb-y": y } as CSSProperties}
+          aria-label={`${t("Bolha decorativa", "Decorative bubble")} ${index + 1}. ${instructions}`}
         >
           <span aria-hidden="true" className="editorial-kit__orb-interior" />
         </button>

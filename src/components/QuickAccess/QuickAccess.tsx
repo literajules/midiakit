@@ -315,7 +315,6 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
         </section>
 
         <section id="metrics" className="editorial-kit__section editorial-kit__results" data-reveal>
-          <FloatingStatOrbs />
           <div className="editorial-kit__section-head">
             <div>
               <p className="editorial-kit__kicker">02 / {t("Resultados", "Results")}</p>
@@ -323,20 +322,11 @@ export default function QuickAccess({ onRoom }: { onRoom: () => void }) {
             </div>
             <a className="editorial-kit__section-aside editorial-kit__inline-link" href="https://www.instagram.com/literajules/" target="_blank" rel="noreferrer">@literajules ↗</a>
           </div>
-          <div className="editorial-kit__results-three">
-            <div className="editorial-kit__hero-stat">
-              <strong>{followers.value}</strong>
-              <span>{followers.label}</span>
-            </div>
-            <div className="editorial-kit__hero-stat">
-              <strong>{views.value}</strong>
-              <span>{t("visualizações nos últimos 30 dias", "views in the last 30 days")}</span>
-            </div>
-            <div className="editorial-kit__hero-stat">
-              <strong>{viewers.value}</strong>
-              <span>{t("visualizadores nos últimos 30 dias", "unique viewers in the last 30 days")}</span>
-            </div>
-          </div>
+          <FloatingStatOrbs metrics={[
+            followers,
+            { value: views.value, label: t("visualizações nos últimos 30 dias", "views in the last 30 days") },
+            { value: viewers.value, label: t("visualizadores nos últimos 30 dias", "unique viewers in the last 30 days") },
+          ]} />
         </section>
 
         <section id="audience" className="editorial-kit__section editorial-kit__audience" data-reveal>

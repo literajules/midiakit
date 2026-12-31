@@ -9,8 +9,9 @@ import { useLanguage } from "@/components/Language";
 type ProfileBookmark = {
   label: string;
   url: string;
-  badge: { icon: "text"; text: string; background: string } | { icon: "instagram" | "substack"; background: string };
-  id: "instagram" | "linkedin" | "substack";
+  badge: { icon: "text"; text: string; background: string } | { icon: "instagram" | "substack" | "pinterest"; background: string };
+  id: "instagram" | "linkedin" | "substack" | "pinterest";
+  profileName?: string;
   screenshotSrc: string;
   screenshotAlt: string;
 };
@@ -42,7 +43,24 @@ const TABS: ProfileBookmark[] = [
     screenshotAlt: "Jules on Substack — maybe I’ll never quite become",
     badge: { icon: "substack", background: "#ff6719" },
   },
+  {
+    id: "pinterest",
+    label: "Pinterest",
+    profileName: "Pinterest · @literajules",
+    url: "https://br.pinterest.com/literajules/",
+    screenshotSrc: "/images/desktop/browser/pinterest-screenshot.webp",
+    screenshotAlt: "Pinterest · @literajules, 9,3 mil seguidores",
+    badge: { icon: "pinterest", background: "#e60023" },
+  },
 ];
+
+function PinterestGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <path fill="white" d="M12 0a12 12 0 0 0-4.372 23.176c-.105-.949-.2-2.403.042-3.439.218-.936 1.407-5.965 1.407-5.965s-.359-.719-.359-1.781c0-1.668.967-2.913 2.171-2.913 1.024 0 1.518.769 1.518 1.69 0 1.03-.655 2.568-.994 3.994-.282 1.193.598 2.166 1.775 2.166 2.129 0 3.766-2.245 3.766-5.486 0-2.868-2.061-4.873-5.005-4.873-3.409 0-5.41 2.558-5.41 5.201 0 1.03.396 2.133.892 2.734a.359.359 0 0 1 .083.344c-.091.378-.293 1.193-.333 1.36-.052.219-.174.265-.401.159-1.497-.697-2.433-2.888-2.433-4.649 0-3.785 2.75-7.26 7.929-7.26 4.163 0 7.4 2.966 7.4 6.931 0 4.137-2.608 7.466-6.228 7.466-1.216 0-2.36-.632-2.751-1.379l-.748 2.847c-.271 1.04-1.003 2.345-1.492 3.14A12 12 0 1 0 12 0Z" />
+    </svg>
+  );
+}
 
 function SubstackGlyph() {
   return (
@@ -85,13 +103,16 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
           key={tab.id}
           type="button"
           role="tab"
-          aria-label={tab.label}
+          aria-label={tab.profileName ?? tab.label}
           aria-selected={activeId === tab.id}
           className={`browser-view__tab${activeId === tab.id ? " is-active" : ""}`}
           onClick={() => setActiveId(tab.id)}
         >
           <span className="browser-view__tab-icon" aria-hidden="true" style={{ background: tab.badge.background }}>
-            {tab.badge.icon === "text" ? tab.badge.text : tab.badge.icon === "substack" ? <SubstackGlyph /> : <InstagramGlyph />}
+            {tab.badge.icon === "text" && tab.badge.text}
+            {tab.badge.icon === "substack" && <SubstackGlyph />}
+            {tab.badge.icon === "instagram" && <InstagramGlyph />}
+            {tab.badge.icon === "pinterest" && <PinterestGlyph />}
           </span>
           <span className="browser-view__tab-label">{tab.label}</span>
         </button>
@@ -111,10 +132,10 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
     >
       <style>{`
         .browser-view__tabs { container-type: inline-size; }
-        @container (max-width: 345px) {
+        @container (max-width: 430px) {
           .browser-view__tab { padding: 5px 6px; gap: 4px; font-size: 12px; }
         }
-        @container (max-width: 275px) {
+        @container (max-width: 312px) {
           .browser-view__tab:not(.is-active) .browser-view__tab-label { display: none; }
           .browser-view__tab { flex: 1; justify-content: center; }
           .browser-view__tab.is-active { flex: 2; }
@@ -130,7 +151,7 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
             strokeLinejoin="round"
           />
         </svg>
-        <span className="browser-view__url">{addressText}</span>
+        <span className="browser-view__url" title={current.profileName ? addressText : undefined}>{current.profileName ?? addressText}</span>
       </div>
 
       <div className="browser-view__page">
@@ -142,7 +163,7 @@ export default function BrowserView({ onClosed, onFocus, zIndex, initialOffset }
           rel="noopener noreferrer"
           aria-label={t(`Abrir ${current.label} em outra aba`, `Open ${current.label} in a new tab`)}
         >
-          <span className={current.id === "substack" ? "browser-view__article" : undefined}>
+          <span className={current.id === "substack" ? "browser-view__article" : current.id === "pinterest" ? "browser-view__pinterest" : undefined}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={current.screenshotSrc} alt={current.screenshotAlt} className="browser-view__screenshot" />
           </span>
